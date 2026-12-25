@@ -1,38 +1,169 @@
-# Dependencies and build outputs
-node_modules/
-dist/
-dist-ssr/
-coverage/
-src-tauri/target/
-src-tauri/gen/
+# ---------------------------------------------------------------------------
+# CheapApp .gitignore
+# This repository is public. Keep secrets, real user data, machine-specific
+# artifacts, generated outputs, and private verification evidence out of Git.
+# Lockfiles (package-lock.json, Cargo.lock), source, docs, and safe synthetic
+# fixtures remain tracked.
+# ---------------------------------------------------------------------------
 
-# Local tooling and secrets
+# Environment files and local credentials
 .env
 .env.*
+!.env.example
+!.env.sample
 *.local
+.npmrc
+!.npmrc.example
+.netrc
+.git-credentials
+.aws/
+.ssh/
+*.secret
+*.secrets
+*.credentials
+credentials.json
+credentials.*.json
+secrets.json
+secrets.*.json
+
+# Private keys, signing certificates, and local certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.keystore
+*.mobileprovision
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+id_ecdsa*
+
+# CheapApp user profiles, backups, and optional key files
+*.chp-profile
+*.chp-profile.*
+*.chp-backup
+*.chp-backup.*
+*.chp-key
+*.chp-key.*
+cheapapp-backup-*/
+/.cheapapp/
+
+# Personal financial exports (do not ignore safe synthetic fixtures)
+/exports/
+/export/
+/cheapapp-export*/
+*.chp-export
+cheapapp-export-*.xlsx
+*-export.xlsx
+
+# Local application databases and caches
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.cache/
+.vite/
+.vitest/
+*.tsbuildinfo
+.eslintcache
+
+# Temporary files and recovery artifacts
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
+*.part
+*.partial
+*.recover
+*.recovery
+*.rollback
+*~
+.~*
+.*.sw?
+*.swp
+*.swo
+*.swx
+
+# Logs, crash dumps, and diagnostic traces
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-*.pem
-*.key
-*.p12
-*.pfx
+/logs/
+crashdumps/
+*.dmp
+*.mdmp
+*.core
+*.har
 
-# Local profiles, backups, and sensitive exports
-*.chp-profile
-*.chp-profile.*
-*.chp-backup
-*.chp-backup.*
-cheapapp-backup-*/
-exports/
+# Native smoke reports, screenshots, and local verification evidence
+/verification/
+/tests/native/evidence/
+/native-smoke-output/
+/.cheapapp-test/
 
-# Editor and OS files
+# Node.js dependencies and build outputs
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.timestamp-*.mjs
+
+# Rust and Tauri build outputs and generated schemas
+/target/
+src-tauri/target/
+src-tauri/gen/
+
+# OS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local IDE configuration (shared VS Code extensions list stays tracked)
 .idea/
 .vscode/*
 !.vscode/extensions.json
-.DS_Store
-Thumbs.db
-*.suo
-*.sw?
+*.iml
+.project
+.classpath
+.settings/
+.history/
+*.sublime-project
+*.sublime-workspace
+.atom/
+
+# Local AI-agent caches and session data (shared instructions stay tracked)
+.opencode/sessions/
+.opencode/cache/
+.opencode/logs/
+.claude/sessions/
+.claude/cache/
+.claude/projects/
+.claude/settings.local.json
+.cursor/
+.codex/
+.continue/
+.gemini/
+.windsurf/
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache*/
+CheapApp-review*.zip
+openspec/CheapApp-*.md

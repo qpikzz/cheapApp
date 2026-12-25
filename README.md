@@ -4,11 +4,11 @@ CheapApp is a local-first personal budgeting desktop application. The name plays
 
 ## Current status
 
-The repository is at **B0 bootstrap plus Phase 1 documentation**:
+The repository is at **B0 bootstrap plus Phase 1 documentation and Phase 2 specification authoring**:
 
 - **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass; native launch, resize, and built-binary smoke checks are not yet recorded per target.
 - **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
-- **Not yet populated**: the 17 OpenSpec change specifications (`bootstrap-desktop-shell` and 16 proposed `add-*` changes) still contain only placeholder metadata and README files. Their `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/.../spec.md` files are pending later remediation phases.
+- **Populated in Phase 2**: complete change artifacts and strict-validated delta specs for four changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups` (20 required artifacts). The remaining 13 proposed M1 changes still contain only placeholder metadata and README files pending later phases.
 - **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
 
 See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and [openspec/project/traceability.md](openspec/project/traceability.md) for the capability, owner-decision, and acceptance-scenario inventory.
@@ -17,11 +17,11 @@ See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones an
 
 | Target | Status | Notes |
 |---|---|---|
-| Windows (MSVC + WebView2) | Targeted; B0 frontend and compile checks ran on a Windows host | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Native launch/built-binary smoke is pending and must be recorded; Linux native smoke is pending. |
+| Windows (MSVC + WebView2) | Targeted; B0 frontend, unit, and compile checks ran on a Windows host | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Native launch/built-binary smoke is still pending and must be recorded. |
 | Arch Linux (WebKitGTK 4.1) | Targeted, not run | Package names differ by distribution; verify the official Tauri 2 prerequisites before installing anything. |
 | Ubuntu (WebKitGTK 4.1) | Targeted, not run | Same prerequisite check as Arch Linux. |
 
-The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). Native launch, resize, and built-binary checks have not yet been recorded per target in this Phase 1 work and must be run separately on each host because a DOM test does not prove native window behavior.
+The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). Native launch, resize, and built-binary checks have not yet been recorded per target and must be run separately on each host because a DOM test does not prove native window behavior.
 
 ## Prerequisites
 
@@ -86,7 +86,7 @@ npm run build
 | `npm run dev` | Start the Vite development server only |
 | `npm run build` | Strict TypeScript checks plus production frontend build |
 | `npm run typecheck` | Strict TypeScript checks for app and tooling configs |
-| `npm test` | One-shot Vitest blank-root regression tests |
+| `npm test` | One-shot Vitest tests: blank-root regressions and native smoke helper fixtures |
 | `npm run lint` | ESLint across repository scripts and source |
 | `npm run tauri -- --version` | Confirm the project-local Tauri CLI |
 | `npm run validate:specs` | Strict OpenSpec validation of all changes |
@@ -100,7 +100,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-`npm run validate:specs` will keep reporting failures for each change while the change specifications remain placeholder files. That failure is expected until the specification phases populate real delta specs; it must not be reported as passing.
+`npm run validate:specs` passes strictly for the four populated changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) and reports "no deltas" for the 13 remaining placeholder changes. Overall run status is failure until those 13 are populated; do not report the global command as passing.
 
 Native smoke instructions, including optional Windows WebView2 DOM assertions, are in [tests/native/README.md](tests/native/README.md).
 
@@ -111,12 +111,12 @@ Native smoke instructions, including optional Windows WebView2 DOM assertions, a
 - **Blank window does not open on Windows**: verify the WebView2 Runtime is installed. Runtime and navigation errors are failures, not intentional blankness.
 - **Linux build complains about webkit or gtk headers**: install the WebKitGTK 4.1 and related Tauri prerequisites for that distribution, then rerun `cargo check` and `npm run tauri dev`.
 - **`npm ci` fails**: confirm Node.js is within the supported range (`>=22.20.0`, tested `24.19.0`) and that `package-lock.json` is present and unmodified.
-- **OpenSpec validation fails**: check whether the failure is the expected placeholder-change error. After change specs are populated in a later phase, rerun `npm run validate:specs` and treat any failure as a real blocker.
+- **OpenSpec validation fails**: expect "no deltas" only for the 13 still-placeholder changes. Failures for the four populated changes are real blockers and must not be suppressed.
 - **A blank window appears unexpectedly blank during development**: intentional B0 blankness contains one mounted `main[data-testid="cheapapp-blank-root"]` with zero children and no console errors. A blank screen caused by a panic, failed navigation, or JavaScript exception is a failure.
 
 ## Planned product features (not implemented)
 
-The public MVP is specified as 16 proposed capability changes. All are planned only at this stage:
+The public MVP is planned as 16 proposed capability changes. Three M1a requirements (`add-profiles`, `add-profile-storage`, `add-backups`) are now authored as proposed changes; nothing in this table is implemented:
 
 | Milestone | Capabilities |
 |---|---|
@@ -143,15 +143,16 @@ See [openspec/project/product.md](openspec/project/product.md) for boundaries, v
 AGENTS.md                  Short agent entry point
 README.md                  This overview and setup guide
 CHANGELOG.md               Unreleased actual changes only
-CheapApp-Master-Spec.md    Supplied master specification
 openspec/
-  RULES.md                 Authoritative standing agent rules
+  RULES.md                 Authoritative standing agent rules, including public-repository security rules
   config.yaml              OpenSpec schema, context, and artifact rules
+  CheapApp-Master-Spec.md  Supplied master specification
+  CheapApp-Phase-1-Review.md  Phase 1 review and Phase 2 handoff
   project/                 Product, stack, architecture, security, design, roadmap, traceability
-  memory/                   Handoff index, decisions, lessons, known issues, conventions
-  changes/                 bootstrap-desktop-shell + 16 proposed add-* changes (specs pending)
+  memory/                  Handoff index, decisions, lessons, known issues, conventions
+  changes/                 bootstrap-desktop-shell + 16 add-* changes (4 populated, 13 placeholders)
   specs/                   Verified baseline specs only (currently empty)
-openspec/changes/archive/  Completed and synchronized changes only
+  changes/archive/         Completed and synchronized changes only (currently empty)
 src/                       React and strict TypeScript B0 frontend
 src-tauri/                 Tauri 2 Rust shell and configuration
 tests/                     Vitest blank-root tests and native smoke procedures

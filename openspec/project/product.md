@@ -1,6 +1,6 @@
 # CheapApp product specification
 
-This document records product intent and MVP boundaries from `CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior is intended to live in the OpenSpec change specifications that are still pending later phases. Status: **Phase 1 documentation complete; feature specifications and implementation are not complete.**
+This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. Four M1a/B0 changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) are specified and strict-validated; the other 13 proposed changes remain placeholders. Status: **Phase 1 documentation complete; four Phase 2 specifications authored; implementation is not complete.**
 
 ## 1. Product identity
 
@@ -13,7 +13,7 @@ Two deliverables exist in this repository:
 | B0 bootstrap | One native window with an intentionally blank client area, build tooling, checks, tests, agent workflow, and project documentation | Actual setup, exact versions, verification evidence, and limitations |
 | M1 product | No user-facing features | All future MVP capabilities, including edge cases, interfaces, acceptance examples, and dependencies |
 
-**B0 status**: the blank shell, local tooling, and Phase 1 foundation documents exist. The 16 proposed M1 change directories and `bootstrap-desktop-shell` are still placeholders: their proposal, design, tasks, progress, and delta spec files are pending later phases. No M1 feature is implemented.
+**B0 status**: the blank shell, local tooling, and Phase 1 foundation documents exist. Complete change artifacts now exist for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups`; the remaining 13 proposed change directories are placeholders. No M1 feature is implemented, and native smoke evidence remains pending.
 
 ## 2. User problem and legacy workflow
 
@@ -165,13 +165,13 @@ MVP uses a fixed desktop layout with six destinations:
 
 The sidebar and navigation layout remain fixed across profiles. At B0 none of these screens is implemented.
 
-## 8. MVP capability catalog (all planned, all specifications pending)
+## 8. MVP capability catalog (all planned; four specifications authored, implementation pending)
 
 | # | Capability slug | Summary | Proposed change | Spec file status |
 |---|---|---|---|---|
-| 7.01 | `profiles` | Independent portable profiles, create/select/open/switch/manual exit, UUID, birth date, base currency, isolated settings, clear UI state on switch | `add-profiles` | Pending |
-| 7.02 | `profile-storage` | Versioned encrypted profile encoding, open/save, password change, safe replacement, migration, damaged/unsupported rejection, interruption and concurrent-writer behavior | `add-profile-storage` | Pending |
-| 7.03 | `backups` | Optional monthly encrypted backups, last three calendar months, verify before prune, no manual copy deletion, restore safety, storage failure reporting | `add-backups` | Pending |
+| 7.01 | `profiles` | Independent portable profiles, create/select/open/switch/manual exit, UUID, birth date, base currency, isolated settings, clear UI state on switch | `add-profiles` | Authored and strict-validated; implementation pending |
+| 7.02 | `profile-storage` | Versioned encrypted profile encoding, open/save, password change, safe replacement, migration, damaged/unsupported rejection, interruption and concurrent-writer behavior | `add-profile-storage` | Authored and strict-validated; implementation pending |
+| 7.03 | `backups` | Optional monthly encrypted backups, last three calendar months, verify before prune, no manual copy deletion, restore safety, storage failure reporting | `add-backups` | Authored and strict-validated; implementation pending |
 | 7.04 | `categories` | 3–4 editable parent categories with 3–4 children each, archive referenced items, preserve history, rename keeps ID, duplicate labels under different parents allowed | `add-categories` | Pending |
 | 7.05 | `statement` | Dense keyboard table, required/optional fields, dependent suggestions, search/filter/sort/undo, no transfers/recurring/drafts/splits/refunds as separate income | `add-statement` | Pending |
 | 7.06 | `accounts` | Five account types, native currency, credit-only negative balance, dated observations, one per day, derivation rules, charts and percentage baselines | `add-accounts` | Pending |
@@ -186,7 +186,7 @@ The sidebar and navigation layout remain fixed across profiles. At B0 none of th
 | 7.15 | `ai-assistant` | M1 local/optional external provider with user key, granular permissions enforced in code, untrusted output/imported text, previewed edits with explicit confirmation and revalidation, chat retention/key storage open | `add-ai-assistant` | Pending |
 | 7.16 | `support` | Optional voluntary contributions in M1, themed non-blocking Home placement and conditional Planning footer, no paid gates/unsolicited messages, user-disabled reminders, payment destination open | `add-support` | Pending |
 
-Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. **Those change artifacts are not yet populated.** Only the placeholder directories currently exist.
+Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. The artifacts for `add-profiles`, `add-profile-storage`, and `add-backups` are populated; the other 13 M1 capabilities remain placeholders pending later phases.
 
 ## 9. Binding owner decisions (Q01–Q20)
 

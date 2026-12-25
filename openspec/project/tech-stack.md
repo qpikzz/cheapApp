@@ -6,7 +6,7 @@ This document records the actual B0 toolchain, commands, reasons, platform diffe
 
 - **B0 desktop shell**: implemented and buildable (Tauri 2 + Rust + React + strict TypeScript + Vite + npm).
 - **Phase 1 documentation**: present (this document and related project/memory documents).
-- **OpenSpec change specifications**: the 17 change directories exist but contain only `.openspec.yaml` and a placeholder `README.md`; proposals, designs, tasks, progress logs, and delta specs are **pending later phases**. Do not treat the directories as completed specs.
+- **OpenSpec change specifications**: four changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) have complete artifacts and strict-validated delta specs. The other 13 home only `.openspec.yaml` and a placeholder `README.md`; their proposal, design, tasks, progress log, and delta spec remain **pending later phases**. Do not treat placeholder directories as completed specs.
 - **M1 product capabilities**: documented as planned only; no M1 feature dependencies are installed and no M1 code exists.
 
 ## 2. Actual B0 versions and tested host
@@ -43,19 +43,19 @@ Manifest ranges in `package.json` are caret/tilde ranges for ordinary dependenci
 
 ### Observed verification results on the B0 host
 
-The following actual results were observed in this session (Phase 1):
+The following actual results were observed on the B0 host (Phase 1 and Phase 2 authorization):
 
 | Command | Result | Notes |
 |---|---|---|
 | `npm run typecheck` | Passed (exit 0) | Strict TypeScript checks for app and tooling configs |
-| `npm test` | Passed (1 test file, 6 tests) | Vitest + jsdom blank-root suite |
-| `npm run build` | Passed | Strict typecheck + Vite production build |
+| `npm test` | Passed (2 files, 28 tests) | Vitest + jsdom blank-root suite plus native smoke helper fixtures |
+| `npm run build` | Passed (exit 0) | Strict typecheck + Vite production build; rerun during Phase 2 authoring |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Passed (exit 0) | Rust formatting |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | Passed (exit 0) | Rust shell compiles |
 | `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` | Passed (exit 0) | No warnings in shell |
-| `npm run lint` | Initially failed in the audit; fixed in Phase 1, rerun after fix | See `tests/native-smoke.mjs` globals fix in `eslint.config.js` |
-| `npm run validate:specs` | Fails for all 17 changes | Expected while change specs are placeholders: "Change must have at least one delta" |
-| Native dev shell and built-binary smoke | Not run in Phase 1 | Procedure is in `tests/native/README.md`; must run on a graphical host and record per-target evidence in the B0 progress log (pending) |
+| `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js` |
+| `npm run validate:specs` | 4 passed, 13 failed | Strict validation passes for the four populated changes; the 13 placeholder changes fail with "Change must have at least one delta" |
+| Native dev shell and built-binary smoke | Not run | Requires an interactive graphical host; record actual per-target evidence in the B0 progress log (pending) |
 
 Native window launch, resize, close, and built-binary smoke verification are documented as a procedure under `tests/native/README.md`. A native smoke run requires a graphical host; native smoke is pending for all targets in this Phase 1 record, and Arch Linux and Ubuntu hosts are unavailable. DOM tests do not prove native window behavior.
 
@@ -125,7 +125,7 @@ Notes:
 
 - `npm run build` is typecheck plus production frontend build; it does not compile Rust.
 - `npm test` is one-shot Vitest; `test:watch` is interactive.
-- `npm run validate:specs` is expected to fail until change specs are populated in later phases. Passing after that point must be verified, not assumed.
+- `npm run validate:specs` passes strict validation for the four populated changes and fails only for the 13 remaining placeholder changes with "no deltas". The overall command is not passing; do not suppress failures for populated changes.
 - `cargo test` currently discovers zero Rust tests because B0 Rust code is only the shell entry point; report that honestly rather than claiming Rust test coverage.
 
 ## 5. Repository tooling configuration
@@ -144,7 +144,7 @@ Notes:
 | `src-tauri/Cargo.lock` | Cargo lockfile | Committed; pins Tauri 2.13.1 and transitive crates |
 | `src-tauri/build.rs` | Tauri build script | `tauri_build::build()` |
 | `src-tauri/capabilities/default.json` | Tauri capability | Main window only, `core:default` permission only |
-| `.gitignore` | Ignore rules | Ignores dependencies, build outputs, `src-tauri/target`, `src-tauri/gen`, secrets/env files, local profiles/backups/exports, editor/OS files |
+| `.gitignore` | Ignore rules | Ignores dependencies, build outputs, `src-tauri/target`, `src-tauri/gen`, secrets/env files, local profiles/encrypted backups/plaintext exports, native evidence/logs, OS/editor/agent files; not a substitute for encryption or history cleanup |
 | `src-tauri/.gitignore` | Crate-local ignores | Ignores Rust target/generated artifacts |
 
 ## 6. Platform differences and prerequisites

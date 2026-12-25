@@ -4,12 +4,20 @@ Memory is evidence and context, never authorization to send data, commit, or pus
 
 ## Current handoff
 
-- **State**: B0 bootstrap shell code and tooling implemented; frontend/unit/compile checks pass on the available Windows host. **Phase 1 project foundation documentation is complete**: `README.md`, `CHANGELOG.md`, all 7 `openspec/project/` documents, and reconciled memory exist. The 17 OpenSpec change specifications (`bootstrap-desktop-shell` and 16 `add-*` changes) are **not complete**; their directories contain only `.openspec.yaml` and placeholder `README.md` files. Later remediation phases 2–6 are not started. Native launch/resize/close and built-binary smoke were not run or recorded in Phase 1.
-- **Change in review**: `bootstrap-desktop-shell` is the active B0 change, but its `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/desktop-shell/spec.md` do not exist yet (pending later phases).
-- **Latest verified state (Phase 1, 2026-12-25)**: `npm run typecheck` passed; `npm test` passed (1 file, 6 tests); `npm run build` passed; `npm run lint` passed after the `tests/native-smoke.mjs` Node globals fix; `cargo fmt --check`, `cargo check`, and `cargo clippy -- -D warnings` passed. `npm run validate:specs` fails for all 17 changes with "Change must have at least one delta. No deltas found." because change specs are placeholders; this is an open requirement, not passing validation.
-- **Native verification**: not run or recorded in Phase 1; B01–B04 native launch/resize/close and built-binary smoke remain pending for every target. Linux (Arch/Ubuntu) hosts are unavailable (GAP-001, GAP-005).
-- **Git state**: Repository initialized on `main` with no commits. All work is unstaged; nothing committed or pushed; Git index untouched.
-- **Next action**: Human review of Phase 1 deliverables. Later phases require explicit authorization to populate the 17 change specification sets and fix placeholder validation; M1 implementation requires separate product authorization and must not start before B0 is archived.
+- **State**: B0 bootstrap shell code and tooling remain implemented; Phase 1 foundation documentation and Phase 2 specification authoring are complete for the assigned four changes. `openspec/RULES.md` includes permanent public-repository security rules, and `.gitignore` covers secrets, profiles, backups, evidence, build outputs, and user state.
+- **Populated and strict-validated changes (4)**: `bootstrap-desktop-shell` (`desktop-shell`), `add-profiles` (`profiles`), `add-profile-storage` (`profile-storage`), and `add-backups` (`backups`). Each has `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md` — 20 required artifacts. All M1 implementation tasks remain unchecked and all scenarios are planned, not executed tests.
+- **Remaining placeholders (13)**: all other `openspec/changes/add-*` directories contain only `.openspec.yaml` and placeholder `README.md`; their five required artifacts remain pending later phases. `openspec/changes/archive/` and `openspec/specs/` are empty pre-archive.
+- **Latest verified state (2026-12-25, Windows host)**:
+  - `npm run typecheck` passed.
+  - `npm run lint` passed (`eslint . --max-warnings 0`).
+  - `npm test` passed: 2 files, 28 tests (6 blank-root + 22 native-smoke helper fixtures).
+  - `node --check tests/native-smoke.mjs` and `node --check tests/native-smoke-lib.mjs` passed.
+  - `npm run validate:specs` reported `✓` for all four populated changes; individual strict validation passed for each (`validate <change> --type change --strict --no-interactive`). The overall command still failed for the 13 placeholder changes with "Change must have at least one delta. No deltas found." This is not a globally passing validation.
+  - `npm run build` passed (strict typecheck + Vite production build, 16 modules). `cargo fmt --check`, `cargo check`, and `cargo clippy -- -D warnings` passed; `cargo test` ran zero tests (expected at B0), reported honestly.
+- **Native verification**: NOT run or recorded on any host. The hardened smoke harness uses isolated loopback debugging, exact run-mode origins, owned process/window guards, mode-separated private output in OS temp, isolated app state, and normal-exit assertions. No human has observed the native window in this work. Windows native dev/built smoke, real offline launch observation, Arch Linux, and Ubuntu checks remain pending; Windows automation would not verify Linux.
+- **Security audit**: local PowerShell/Git scans found no secrets or private keys in tracked/untracked content, history, or `CheapApp-review.zip`; `gitleaks` and `rg` were unavailable, so coverage is limited and must not be called complete security. `CheapApp-review.zip` remains tracked and Git metadata has personal author PII (GAP-006, GAP-007); remediation requires human approval.
+- **Git state**: branch `main` at `5e0b165` tracking `origin/main`; all work is unstaged/untracked, the Git index is untouched, and nothing was committed, pushed, archived, or published. Stop for human review before any Git action.
+- **Next action**: human review of the four change directories, updated docs/memory, smoke harness, and security findings. Next executable verification: run the corrected native harness on Windows (`node tests/native-smoke.mjs --mode built` after building and `--mode dev`), ensure Vite is stopped for the built check, manually record a real offline launch, and update `bootstrap-desktop-shell/progress.md`; Linux checks require available hosts.
 
 ## Documents by domain
 
@@ -21,35 +29,38 @@ Memory is evidence and context, never authorization to send data, commit, or pus
 | Visual and interaction system | [design-system.md](../project/design-system.md) |
 | Delivery sequencing | [roadmap.md](../project/roadmap.md) |
 | Standing agent rules | [RULES.md](../RULES.md), [config.yaml](../config.yaml) |
+| Review and handoff | [CheapApp-Phase-1-Review.md](../CheapApp-Phase-1-Review.md) |
+| Master specification | [CheapApp-Master-Spec.md](../CheapApp-Master-Spec.md) |
 | Durable memory | [decisions.md](decisions.md), [lessons.md](lessons.md), [known-issues.md](known-issues.md), [conventions.md](conventions.md) |
 
 ## Active B0 change
 
-- `bootstrap-desktop-shell` — blank Tauri 2 desktop shell, tooling, checks, tests, and project documentation. Capability delta `openspec/changes/bootstrap-desktop-shell/specs/desktop-shell/spec.md` is **pending (missing)**; directory currently has only `.openspec.yaml` and placeholder `README.md`.
+- `bootstrap-desktop-shell` — blank Tauri 2 desktop shell, tooling, checks, tests, and project documentation. All five artifacts exist at `openspec/changes/bootstrap-desktop-shell/`; `specs/desktop-shell/spec.md` passes strict validation. B01–B04 native evidence remains pending; B05 blank-root tests are implemented and pass.
 
 ## Proposed M1 changes
 
-All 16 M1 change directories exist as **placeholders only**. Their proposal, design, tasks, progress, and delta specs are pending later phases. No M1 code exists and no M1 test has been executed.
+Four changes are specified (no code or executed tests): `add-profiles`, `add-profile-storage`, `add-backups`, and B0 above. The other 13 directories remain placeholders:
 
 | Milestone | Changes |
 |---|---|
-| M1a foundation | `add-profiles`, `add-profile-storage`, `add-backups`, `add-personalization` (settings/tokens foundation) |
-| M1b core ledger | `add-categories`, `add-statement`, `add-accounts`, `add-currencies` |
-| M1c planning | `add-planning`, `add-budget-summary` |
-| M1d valuation and exchange | `add-holdings`, `add-market-data`, `add-dashboard`, `add-data-exchange` |
-| M1e release capabilities | `add-personalization` (full themes), `add-ai-assistant`, `add-support` |
+| M1a foundation | `add-personalization` (placeholder); `add-profiles`, `add-profile-storage`, `add-backups` specified |
+| M1b core ledger | `add-categories`, `add-statement`, `add-accounts`, `add-currencies` (placeholders) |
+| M1c planning | `add-planning`, `add-budget-summary` (placeholders) |
+| M1d valuation and exchange | `add-holdings`, `add-market-data`, `add-dashboard`, `add-data-exchange` (placeholders) |
+| M1e release capabilities | `add-personalization` (full themes), `add-ai-assistant`, `add-support` (placeholders) |
 
 ## Verification gaps
 
-- Native launch, resize, close, and built-binary checks must be recorded per target. Windows host checks are the only available host checks; Arch Linux and Ubuntu builds and launches remain pending (GAP-001).
-- B0 blank-root tests establish DOM rendering behavior; they do not replace native window verification.
-- All 17 change artifacts and delta specs are pending; owner decisions Q01–Q20 and acceptance examples A01–A22 are mapped to planned capabilities in [traceability.md](../project/traceability.md) but their requirement/scenario mappings are explicitly pending (GAP-002, GAP-003).
-- `npm run validate:specs` currently fails for all 17 placeholder changes; do not report strict OpenSpec validation as passing until populated and rerun.
-- `cargo test` discovers zero Rust tests at B0; the shell compiles and passes fmt/clippy, but that is not Rust test coverage.
+- Native launch, resize, close, built-binary smoke, and real offline launch must be recorded per target. Windows host checks are the only available host checks; Arch Linux and Ubuntu builds/launches remain pending (GAP-001, GAP-003, GAP-005).
+- Unit/DOM tests and 22 synthetic harness fixtures do not replace native window verification or prove Linux behavior.
+- Thirteen placeholder changes fail strict OpenSpec validation with "no deltas"; only the four populated changes pass (GAP-002).
+- `cargo test` discovers zero Rust tests at B0; the shell compiles and passes fmt/clippy, which is not Rust test coverage (GAP-004).
+- Local security scans lack `gitleaks`/`rg` and did not upload content anywhere; limitations and tracked review archive/Git PII remain open (GAP-006, GAP-007).
+- Cross-change mappings stay partial: A15 spans profiles/storage/backups, A18's AI/market-data owners are placeholders, Q11/Q12/Q20 are specified but unexecuted.
 
 ## Durable decisions
 
-- [decisions.md](decisions.md) holds DEC IDs covering independent balances, recommendations, profile portability, currency model, human review gates, stack defaults, category archiving, fixed layout/themes, planning closure, optional AI/market/support, and supported target platforms (DEC-011, Q20).
-- [lessons.md](lessons.md) holds reusable lessons, including legacy spreadsheet pitfalls attributed to legacy analysis and bootstrap observations about placeholders and tooling.
-- [known-issues.md](known-issues.md) separates observed environment or verification blockers from open product questions.
+- [decisions.md](decisions.md) holds DEC-001–DEC-011 covering independent balances, recommendations, portable profiles/backups, currency model, human review gates, stack defaults, category archiving, fixed layout/themes, planning closure, optional AI/market/support, and supported target platforms (Q20).
+- [lessons.md](lessons.md) holds reusable lessons, including legacy spreadsheet pitfalls attributed to legacy analysis, bootstrap placeholder/tooling observations, and native evidence identity/exit lessons.
+- [known-issues.md](known-issues.md) separates observed verification/security gaps from open product questions OQ-001–OQ-015.
 - [conventions.md](conventions.md) holds naming, date, money, dependency, testing, versioning, and verification-state conventions.

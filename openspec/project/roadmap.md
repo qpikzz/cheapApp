@@ -2,23 +2,23 @@
 
 This roadmap follows the master specification delivery sequence and separates actual repository status from planned work. Internal sequencing never shrinks the public MVP.
 
-## 1. Current repository status (verified in Phase 1)
+## 1. Current repository status (verified in Phase 1 and Phase 2 authoring)
 
 | Area | Status | Evidence / limitation |
 |---|---|---|
-| B0 blank desktop shell | **Implemented** | Tauri 2 + React shell; typecheck, test, build, cargo fmt/check/clippy verified in Phase 1 |
-| Native desktop smoke (B01–B04) | **Pending** | Procedure exists in `tests/native/README.md`; not run or recorded in Phase 1; per-target evidence required |
-| B0 tooling and tests | **Implemented** | Root npm scripts, strict TypeScript, Vite/Vitest config, 6 blank-root tests, native smoke procedure |
+| B0 blank desktop shell | **Implemented** | Tauri 2 + React shell; typecheck, test, build, cargo fmt/check/clippy verified on the available host |
+| Native desktop smoke (B01–B04) | **Pending** | Hardened harness and documented procedure exist; native run not executed, per-target evidence required |
+| B0 tooling and tests | **Implemented** | Root npm scripts, strict TypeScript, Vite/Vitest config, 6 blank-root tests plus 22 native-smoke helper fixtures |
 | B0 lint | **Implemented and fixed** | `tests/native-smoke.mjs` Node globals fixed in `eslint.config.js`; lint rerun passes |
 | Project foundation docs | **Implemented (Phase 1)** | `README.md`, `CHANGELOG.md`, 7 documents in `openspec/project/` |
-| Memory reconciliation | **Implemented (Phase 1)** | Links, Q20, attribution, typo, and inaccurate completion claims corrected |
-| OpenSpec change specifications | **Not started / placeholders only** | 17 change dirs contain only `.openspec.yaml` + placeholder README; strict validation fails with "no deltas" |
-| B01–B05 scenario specs | **Pending** | No `specs/desktop-shell/spec.md`; no B0 progress log with native evidence |
-| M1a–M1e product features | **Not started** | No M1 code or feature dependencies; change specs pending |
+| Memory reconciliation | **Implemented** | Links, Q20, attribution, contrast, security rules, and actual completion claims reconciled |
+| OpenSpec change specifications | **Partial** | 4 changes populated with 20 artifacts and strict-validated; 13 remaining changes are placeholders and fail validation with "no deltas" |
+| B01–B05 scenario specs | **Specified; native evidence pending** | `specs/desktop-shell/spec.md` and progress log exist; B05 test passes; B01–B04 native evidence pending |
+| M1a–M1e product features | **Not started** | No M1 code or feature dependencies; three M1a delta specs authored, no tests executed |
 | Native Linux verification | **Blocked / pending host** | Windows host available; Arch Linux and Ubuntu hosts not available |
-| Git publication | **Not authorized** | Branch `main`, no commits, all files unstaged, nothing committed or pushed |
+| Git publication | **Not authorized** | Branch `main` at `5e0b165` tracking `origin/main`; all edits unstaged, nothing staged, committed, or pushed in this work |
 
-Remediation phases 2–6 are not started; only Phase 1 (project foundation and documentation) is complete.
+Phase 2 specification authoring is complete for the four assigned changes. Later remediation phases for the 13 remaining changes and all M1 implementation are not started.
 
 ## 2. Milestone dependencies
 
@@ -59,7 +59,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 - No template demo content, no feature UI, no profile creation, no remote assets, no live provider requests.
 - Documentation, memory, and change specs are substantive and validated; placeholders are not reported complete.
 
-**Current gaps**: all 17 change spec sets (proposal/design/tasks/progress/spec) are pending later phases; B0 native evidence is not yet recorded in a progress log; Linux native checks pending; human review pending.
+**Current gaps**: B0 scenario spec and progress log now exist and strict validation passes for `bootstrap-desktop-shell`, but B0 native evidence is not yet recorded; 13 M1 change spec sets remain placeholders; Linux native checks and human review are pending.
 
 ## 4. M1a — Foundation and safe profiles
 

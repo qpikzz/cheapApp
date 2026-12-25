@@ -61,3 +61,10 @@ Each entry records a symptom, cause, fix, and prevention. Legacy entries are exp
 - **Cause**: The ESLint config applied browser/Node globals only to `**/*.{ts,tsx}` and left `.mjs` scripts without Node globals.
 - **Fix**: Added an ESLint config block for `**/*.mjs` with `globals.node` plus explicit `fetch` and `WebSocket` readonly globals; lint rerun passed.
 - **Prevention**: Run `npm run lint` after adding scripts and include script file types in lint configuration reviews.
+
+### LES-009 — Native automation fell back to an unrelated debugging target and ignored exits
+
+- **Symptom**: Review probe showed a wait loop selecting any debugging page, including `https://other.invalid/`, and treating nonzero or signalled process exits as success. Shared report paths also overwrote dev/built evidence.
+- **Cause**: Target selection matched by name or first page rather than exact parsed origin and proven process ownership; exit handling observed completion without asserting status; output paths were not mode-specific.
+- **Fix**: Added `tests/native-smoke-lib.mjs` and 22 synthetic fixture tests for isolated per-run loopback ports, exact mode origins, ambiguous-target rejection, identity rechecks, owned process/window guards, normal exit/timeout/signal/spawn assertions, mode-separated private temp output, repository-output refusal, and isolated application state. Native scripts now refuse unproven conditions.
+- **Prevention**: Never treat a running process or accessible page as owned evidence; fail closed on ambiguity and verify identity before interaction, assert successful exits, and distinguish wrapper status from app status. Fixture passes are still not native launch verification.

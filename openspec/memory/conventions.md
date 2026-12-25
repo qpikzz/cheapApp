@@ -59,7 +59,7 @@ These conventions support consistent implementation and review. Standing agent r
 
 - Distinguish **planned**, **implemented**, **tested**, **blocked**, and **reviewed** states explicitly in memory, progress logs, traceability, and reports. Never merge them.
 - Never treat a placeholder directory, metadata-only `.openspec.yaml`, empty template, or 1-line placeholder README as a completed spec, design, task list, or progress log.
-- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (for example project docs, memory docs, root docs, 17 change spec sets, Q01–Q20, A01–A22, B01–B05).
+- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (for example project docs, memory docs, root docs, 4 populated change spec sets with 20 artifacts plus 13 placeholders, Q01–Q20, A01–A22, B01–B05).
 - Report exact commands and outcomes; list checks not run with reasons. Planned scenarios are not executed tests.
 - Apply the full verification and reporting integrity rules in [openspec/RULES.md](../RULES.md) section 7; this section summarizes them for documentation work.
 

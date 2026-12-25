@@ -1,10 +1,10 @@
 # CheapApp agent entry point
 
-CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 bootstrap shell plus Phase 1 foundation documentation**: a buildable Tauri 2 desktop shell with an intentionally blank window, tooling, tests, project foundation documents, and reconciled memory. The 17 proposed capability change specifications (`bootstrap-desktop-shell` and 16 `add-*` changes) are still placeholder directories pending later phases; product features are planned but not implemented.
+CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 bootstrap shell plus Phase 1 foundation documentation and Phase 2 specification authoring**: a buildable Tauri 2 desktop shell with an intentionally blank window, tooling, tests, project foundation documents, and reconciled memory. Four change specifications (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) are populated and strict-validated; the remaining 13 `add-*` change directories are placeholders pending later phases. Product features are planned but not implemented.
 
 ## Start here
 
-1. Read [openspec/RULES.md](openspec/RULES.md) first. It contains the standing instructions for human review, Git, implementation discipline, and memory.
+1. Read [openspec/RULES.md](openspec/RULES.md) first. It contains the standing instructions for human review, Git, implementation discipline, memory, and public-repository security.
 2. Read [openspec/memory/index.md](openspec/memory/index.md) for the latest handoff, durable decisions, verification gaps, and active work.
 3. Read the relevant product documents under `openspec/project/` and the active change under `openspec/changes/`.
 4. Read `progress.md`, `tasks.md`, and the delta spec of an active change before editing it. Reconcile stale statements with the working tree, Git state, and actual test results.
@@ -19,7 +19,7 @@ CheapApp is a local-first personal budgeting desktop application. The current re
 | `openspec/project/` | Product, technical baseline, architecture, security, design system, roadmap, and traceability documents |
 | `openspec/memory/` | Persistent handoff index, decisions, lessons, known issues, and conventions |
 | `openspec/specs/` | Verified baseline capabilities only; populated when a change is archived |
-| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-*` are proposed M1 changes |
+| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-profiles`, `add-profile-storage`, and `add-backups` are populated proposed M1a changes; 13 other `add-*` changes remain placeholders |
 | `openspec/changes/archive/` | Completed and synchronized changes only |
 | `src/` | React and strict TypeScript frontend for the B0 blank shell |
 | `src-tauri/` | Tauri 2 Rust shell and configuration |
@@ -27,8 +27,8 @@ CheapApp is a local-first personal budgeting desktop application. The current re
 
 ## Boundary of the current assignment
 
-- B0 bootstrap is implemented and documented: one native window titled CheapApp with a deliberately blank client area, build tooling, checks, tests, agent workflow, and project documentation.
-- M1 product capabilities are planned as proposed changes and must not be implemented at B0. Their OpenSpec artifacts (`proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`) are pending later phases; placeholder README and metadata files are not completed specifications. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
+- B0 bootstrap is implemented and documented: one native window titled CheapApp with a deliberately blank client area, build tooling, checks, tests, agent workflow, and project documentation. Native launch/resize/close and built-binary smoke evidence is still pending.
+- M1 product capabilities are planned as proposed changes and must not be implemented at B0. The four populated changes have `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`; the 13 remaining changes still have placeholder README and metadata files only. Planned scenarios are not executed tests. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
 - Do not make live provider requests during bootstrap.
 - Do not commit, push, publish, deploy, or open a pull request unless a human gives separate explicit approval for that specific Git action. See `openspec/RULES.md` for the review gates.
 

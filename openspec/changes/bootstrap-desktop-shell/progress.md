@@ -1,0 +1,61 @@
+# Progress: bootstrap-desktop-shell
+
+- **Change ID**: `bootstrap-desktop-shell`
+- **Phase**: `in progress`
+- **Timestamp**: `2026-12-25T10:03:38+05:00`
+- **Objective**: Author the complete B0 delta specification and keep native verification honest until the corrected smoke harness is actually exercised on each host.
+
+## Last verified result
+
+`npm run validate:specs` reported `✓ change/bootstrap-desktop-shell` and passed strict validation for this change on 2026-12-25. Native launch, resize, close, and built-binary checks have NOT been executed on any host. The B0 shell and tooling remain implemented, while the native evidence required by B01–B04 is pending.
+
+## Work completed
+
+- Authored `proposal.md`, `design.md`, `tasks.md`, and `specs/desktop-shell/spec.md` in English.
+- Covered Q20 (supported target expectations bounded by real host evidence), B01–B05, and the review corrections R1–R3: owned loopback debugging endpoint, exact parsed origins, ambiguous-target rejection, process termination versus normal exit, mode-separated private evidence, single-window guard, isolated application state, and Vite-stopped built checks.
+- Documented manual offline launch as a separate observation requirement, not an automated Windows result.
+- Mapped unavailable Arch Linux and Ubuntu hosts and zero discovered Rust tests as gaps rather than passes.
+
+## Files changed in this step
+
+- `openspec/changes/bootstrap-desktop-shell/proposal.md`
+- `openspec/changes/bootstrap-desktop-shell/design.md`
+- `openspec/changes/bootstrap-desktop-shell/tasks.md`
+- `openspec/changes/bootstrap-desktop-shell/specs/desktop-shell/spec.md`
+- `openspec/changes/bootstrap-desktop-shell/progress.md` (this file)
+
+Earlier harness work for this change is recorded in the session history and workspace: `tests/native-smoke-lib.mjs`, `tests/native-smoke.mjs`, `tests/native-window.ps1`, `tests/native-smoke-lib.d.mts`, `tests/unit/native-smoke.test.ts`, and `tsconfig.json`.
+
+## Exact commands and outcomes
+
+- `npm run validate:specs` — passed for `bootstrap-desktop-shell`; overall command failed only for the 13 untouched placeholder changes.
+- Previously in this session: `npm run typecheck` passed; `npm run lint` passed; `npm test` passed (2 files, 28 tests); `node --check tests/native-smoke.mjs` and `node --check tests/native-smoke-lib.mjs` passed.
+
+## Task IDs touched
+
+Documentation tasks `5.1`–`5.3` are the only tasks addressed by this authoring pass; their checkboxes remain unchecked because host verification and final human review are still pending. Implementation/verification tasks `1.*`–`4.*` remain unchecked as recorded in `tasks.md`.
+
+## Skipped checks and reasons
+
+- Windows native dev and built smoke: not run in this authoring step; requires an interactive desktop session and explicit execution of the harness.
+- Real offline launch: not observed; must be manually recorded by a human observer.
+- Arch Linux and Ubuntu builds/launches: hosts unavailable (`GAP-001`, `GAP-005`).
+- Rust `cargo test`: discovers zero tests; not Rust test coverage.
+- `gitleaks` and `rg`: tools unavailable locally, so local PowerShell/Git scans were used for the repository security audit.
+
+## Open risks and next action
+
+The specification is validated, but B01–B04 remain unverified evidence obligations. Next: run the corrected native harness on Windows, record actual outcomes, stop Vite before the built check, record a real offline launch observation, and then satisfy repository documentation/memory reconciliation before requesting human review of a specific commit.
+
+## Git and review state
+
+Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; no staging, committing, pushing, archiving, or M1 implementation was performed. Stop for human review before any Git action.
+
+## Final verification update (2026-12-25T10:08:41+05:00)
+
+- Ran per-change strict validation: `npm run openspec -- validate bootstrap-desktop-shell --type change --strict --no-interactive` — passed ("Change 'bootstrap-desktop-shell' is valid").
+- Reran global `npm run validate:specs` — this change passed; overall 4 passed, 13 failed only for untouched placeholder changes with "no deltas".
+- Reran `npm run build` — passed (strict typecheck + Vite production build; 16 modules transformed).
+- Rechecked `npm run typecheck`, `npm run lint`, and `npm test` (2 files, 28 tests) — all passed.
+- Rust checks: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings` passed; `cargo test` discovered zero tests (expected at B0), reported honestly.
+- Native dev/built smoke and real offline launch remain NOT RUN; no human has observed a native window in this record.

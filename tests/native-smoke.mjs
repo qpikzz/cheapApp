@@ -1,17 +1,44 @@
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  RUN_MODE_ORIGINS,
+  assertNoOwnedProcesses,
+  assertOutsideRepository,
+  assertTargetIdentity,
+  awaitProcessExit,
+  buildDevExitReport,
+  buildNativeExitReport,
+  expectedOriginForMode,
+  isTcpPortOpen,
+  normalizePort,
+  resolveRunOutputPaths,
+  selectDebugPort,
+  waitForDebugTarget,
+  waitForOwnedCheapAppPid,
+  writeJsonReport,
+} from "./native-smoke-lib.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const windowHelper = path.join(repoRoot, "tests", "native-window.ps1");
+const vitePort = 1420;
+const applicationIdentifier = "dev.cheapapp.desktop";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseArgs(argv) {
   const options = {
     mode: "built",
-    port: 9333,
-    outDir: path.join(repoRoot, "verification", "native"),
+    port: null,
+    outDir: path.join(os.tmpdir(), "cheapapp-native-smoke"),
     exe: null,
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -20,7 +47,7 @@ function parseArgs(argv) {
       options.mode = argv[index + 1] ?? "built";
       index += 1;
     } else if (arg === "--port") {
-      options.port = Number.parseInt(argv[index + 1] ?? "9333", 10);
+      options.port = normalizePort(argv[index + 1] ?? "");
       index += 1;
     } else if (arg === "--out") {
       options.outDir = path.resolve(repoRoot, argv[index + 1] ?? "");
@@ -32,7 +59,7 @@ function parseArgs(argv) {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
-  if (!["built", "dev"].includes(options.mode)) {
+  if (!Object.prototype.hasOwnProperty.call(RUN_MODE_ORIGINS, options.mode)) {
     throw new Error(`Unsupported mode: ${options.mode}`);
   }
   return options;
@@ -73,15 +100,33 @@ function runWindowAction(processId, action, width, height) {
   return JSON.parse(output);
 }
 
-function listCheapAppProcessIds() {
+function listOwnedCheapAppPids(rootPid) {
+  if (!Number.isInteger(rootPid) || rootPid <= 0) {
+    throw new Error(`Invalid owned process root id: ${String(rootPid)}`);
+  }
+  const script = `
+$root = ${rootPid}
+$procs = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name)
+$seen = New-Object 'System.Collections.Generic.HashSet[int]'
+$queue = New-Object 'System.Collections.Generic.Queue[int]'
+[void]$seen.Add($root)
+$queue.Enqueue($root)
+while ($queue.Count -gt 0) {
+  $parent = $queue.Dequeue()
+  foreach ($proc in $procs) {
+    if ([int]$proc.ParentProcessId -eq $parent) {
+      $id = [int]$proc.ProcessId
+      if ($seen.Add($id)) {
+        $queue.Enqueue($id)
+      }
+    }
+  }
+}
+@($procs | Where-Object { $seen.Contains([int]$_.ProcessId) -and $_.Name -ieq 'cheapapp.exe' } | ForEach-Object { [int]$_.ProcessId }) -join ','
+`;
   const output = execFileSync(
     "powershell.exe",
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      "@(Get-Process -Name cheapapp -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) -join ','",
-    ],
+    ["-NoProfile", "-NonInteractive", "-Command", script],
     { encoding: "utf8", timeout: 30000, windowsHide: true },
   ).trim();
   if (output === "") {
@@ -90,57 +135,164 @@ function listCheapAppProcessIds() {
   return output
     .split(",")
     .map((value) => Number.parseInt(value, 10))
-    .filter((value) => Number.isFinite(value));
+    .filter((value) => Number.isInteger(value));
 }
 
-function findProfileFiles(root) {
-  const skip = new Set(["node_modules", "target", "gen", ".git", "dist", "verification"]);
-  const found = [];
+async function waitForNoOwnedCheapAppPids(rootPid, timeoutMs, label) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const last = listOwnedCheapAppPids(rootPid);
+    if (last.length === 0) {
+      return;
+    }
+    if (Date.now() >= deadline) {
+      assertNoOwnedProcesses(last, label);
+      return;
+    }
+    await sleep(250);
+  }
+}
+
+async function waitForPortClosed(port, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    if (!(await isTcpPortOpen(port))) {
+      return;
+    }
+    if (Date.now() >= deadline) {
+      break;
+    }
+    await sleep(300);
+  }
+  throw new Error(`Port ${port} is still accepting connections after cleanup`);
+}
+
+function listTreeEntries(root) {
+  if (!existsSync(root)) {
+    return [];
+  }
+  const entries = [];
   const walk = (directory) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const children = readdirSync(directory, { withFileTypes: true }).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    for (const entry of children) {
+      const fullPath = path.join(directory, entry.name);
+      const relativePath = path.relative(root, fullPath);
       if (entry.isDirectory()) {
-        if (!skip.has(entry.name)) {
-          walk(path.join(directory, entry.name));
-        }
-      } else if (entry.name.endsWith(".chp-profile")) {
-        found.push(path.join(directory, entry.name));
+        entries.push(`d:${relativePath}`);
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        entries.push(`f:${relativePath}`);
+      } else {
+        entries.push(`o:${relativePath}`);
       }
     }
   };
   walk(root);
-  return found;
+  return entries;
 }
 
-async function waitForTarget(port, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  let lastError = "no response";
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(`http://127.0.0.1:${port}/json/list`);
-      if (response.ok) {
-        const targets = await response.json();
-        const pages = targets.filter(
-          (target) => target.type === "page" && typeof target.webSocketDebuggerUrl === "string",
-        );
-        const preferred =
-          pages.find((target) => /tauri\.localhost|127\.0\.0\.1:1420/.test(target.url)) ??
-          pages.find((target) => !target.url.startsWith("devtools://")) ??
-          pages[0];
-        if (preferred !== undefined) {
-          return preferred;
-        }
-        lastError = "debug endpoint returned no page target";
-      } else {
-        lastError = `HTTP ${response.status}`;
-      }
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error);
+function snapshotAppState(dirs) {
+  return {
+    appData: listTreeEntries(dirs.appData),
+    localAppData: listTreeEntries(dirs.localAppData),
+    config: listTreeEntries(dirs.config),
+    data: listTreeEntries(dirs.data),
+    cache: listTreeEntries(dirs.cache),
+  };
+}
+
+function assertAppStateUnchanged(before, after, stage) {
+  const differences = [];
+  for (const key of Object.keys(before)) {
+    const previous = JSON.stringify(before[key]);
+    const current = JSON.stringify(after[key]);
+    if (previous !== current) {
+      differences.push(`${key} changed`);
     }
-    await sleep(500);
   }
-  throw new Error(
-    `Timed out waiting for WebView2 debugging target on port ${port}: ${lastError}`,
-  );
+  if (differences.length > 0) {
+    throw new Error(
+      `${stage}: isolated CheapApp application state changed unexpectedly: ${differences.join(", ")}`,
+    );
+  }
+}
+
+function realAppDataPresence() {
+  const probes = [];
+  for (const [label, variable] of [
+    ["roamingAppData", "APPDATA"],
+    ["localAppData", "LOCALAPPDATA"],
+  ]) {
+    const base = process.env[variable];
+    if (typeof base === "string" && base.trim() !== "") {
+      probes.push({
+        label,
+        exists: existsSync(path.join(base, applicationIdentifier)),
+      });
+    }
+  }
+  return probes;
+}
+
+function assertNoNewRealAppData(probes, before) {
+  for (const probe of probes) {
+    const previous = before.find((item) => item.label === probe.label);
+    if (previous !== undefined && !previous.exists && probe.exists) {
+      throw new Error(
+        `CheapApp created real ${probe.label} application data during an isolated smoke run.`,
+      );
+    }
+  }
+}
+
+function createIsolatedEnvironment() {
+  const root = mkdtempSync(path.join(os.tmpdir(), "cheapapp-native-smoke-"));
+  const dirs = {
+    appData: path.join(root, "appdata"),
+    localAppData: path.join(root, "localappdata"),
+    config: path.join(root, "config"),
+    data: path.join(root, "data"),
+    cache: path.join(root, "cache"),
+    webview2: path.join(root, "webview2"),
+    temp: path.join(root, "tmp"),
+  };
+  for (const directory of Object.values(dirs)) {
+    mkdirSync(directory, { recursive: true });
+  }
+  return {
+    root,
+    dirs,
+    env: {
+      ...process.env,
+      APPDATA: dirs.appData,
+      LOCALAPPDATA: dirs.localAppData,
+      XDG_CONFIG_HOME: dirs.config,
+      XDG_DATA_HOME: dirs.data,
+      XDG_CACHE_HOME: dirs.cache,
+      WEBVIEW2_USER_DATA_FOLDER: dirs.webview2,
+      TEMP: dirs.temp,
+      TMP: dirs.temp,
+    },
+  };
+}
+
+function removeIsolatedEnvironment(root) {
+  try {
+    rmSync(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+      retryDelay: 200,
+    });
+  } catch (error) {
+    process.stderr.write(
+      `Warning: could not remove isolated smoke directory: ${
+        error instanceof Error ? error.message : String(error)
+      }\n`,
+    );
+  }
 }
 
 function connectCdp(webSocketUrl) {
@@ -218,22 +370,49 @@ function connectCdp(webSocketUrl) {
   });
 }
 
-async function waitForWindow(processId, timeoutMs) {
+async function waitForSingleWindow(processId, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
-  let lastError = "window not found";
-  while (Date.now() < deadline) {
+  let lastError;
+  for (;;) {
     try {
       const info = runWindowAction(processId, "info");
-      if (info.windowFound === true && info.handle) {
-        return info;
+      const count = info.windowCount ?? 0;
+      if (count > 1) {
+        throw new Error(
+          `Expected exactly one visible top-level window for process ${processId}, found ${count}.`,
+        );
       }
-      lastError = "main window handle is zero";
+      if (info.windowFound === true) {
+        if (info.visible !== true) {
+          lastError = "window is not visible";
+        } else if (info.title === "") {
+          lastError = "window title is not set yet";
+        } else if (info.title !== "CheapApp") {
+          throw new Error(`Unexpected CheapApp window title: ${info.title}`);
+        } else {
+          return info;
+        }
+      } else {
+        lastError = `expected one visible top-level window, found ${count}`;
+      }
     } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.message.startsWith("Expected exactly one") ||
+          error.message.startsWith("Unexpected CheapApp window title"))
+      ) {
+        throw error;
+      }
       lastError = error instanceof Error ? error.message : String(error);
+    }
+    if (Date.now() >= deadline) {
+      break;
     }
     await sleep(400);
   }
-  throw new Error(`Timed out waiting for CheapApp window of process ${processId}: ${lastError}`);
+  throw new Error(
+    `Timed out waiting for one CheapApp window of process ${processId}: ${lastError}`,
+  );
 }
 
 const shellProbeExpression = `(() => {
@@ -289,15 +468,11 @@ function assert(condition, message, failures) {
   }
 }
 
-function validateShell(probe, expectedOrigins, stage) {
+function validateShell(probe, expectedOrigin, stage) {
   const failures = [];
   assert(probe.readyState === "complete", `${stage}: document is not complete`, failures);
   assert(probe.title === "CheapApp", `${stage}: title is ${probe.title}`, failures);
-  assert(
-    expectedOrigins.includes(probe.origin),
-    `${stage}: unexpected origin ${probe.origin}`,
-    failures,
-  );
+  assert(probe.origin === expectedOrigin, `${stage}: unexpected origin ${probe.origin}`, failures);
   assert(probe.rootChildren === 1, `${stage}: #root has ${probe.rootChildren} children`, failures);
   assert(probe.mainCount === 1, `${stage}: expected one <main>, found ${probe.mainCount}`, failures);
   assert(
@@ -355,8 +530,9 @@ function validateShell(probe, expectedOrigins, stage) {
     `${stage}: document scrolls: ${JSON.stringify(probe.scroll)}`,
     failures,
   );
+  const allowedOrigins = [expectedOrigin, "http://ipc.localhost"];
   const unexpectedOrigins = probe.resourceOrigins.filter(
-    (origin) => !expectedOrigins.includes(origin) && origin !== "http://ipc.localhost",
+    (origin) => !allowedOrigins.includes(origin),
   );
   assert(
     unexpectedOrigins.length === 0,
@@ -368,14 +544,20 @@ function validateShell(probe, expectedOrigins, stage) {
   }
 }
 
-async function captureScreenshot(cdp, outDir, name) {
+async function captureScreenshot(cdp, options, name, stage) {
+  await assertTargetIdentity({
+    port: options.port,
+    expectedOrigin: options.expectedOrigin,
+    targetId: options.targetId,
+    stage: `${options.mode} ${stage}`,
+  });
   const result = await cdp.send("Page.captureScreenshot", {
     format: "png",
     fromSurface: true,
   });
-  const filePath = path.join(outDir, name);
+  const filePath = path.join(options.runDir, name);
   writeFileSync(filePath, Buffer.from(result.data, "base64"));
-  return filePath;
+  return path.basename(filePath);
 }
 
 async function probeShell(cdp) {
@@ -419,6 +601,13 @@ async function inspectWindow(cdp, options) {
   await cdp.send("Runtime.enable");
   await cdp.send("Log.enable");
 
+  await assertTargetIdentity({
+    port: options.port,
+    expectedOrigin: options.expectedOrigin,
+    targetId: options.targetId,
+    stage: `${options.mode} before reload`,
+  });
+
   let loaded = false;
   cdp.on("Page.loadEventFired", () => {
     loaded = true;
@@ -434,13 +623,18 @@ async function inspectWindow(cdp, options) {
   await sleep(800);
 
   const initialProbe = await probeShell(cdp);
-  validateShell(initialProbe, options.expectedOrigins, `${options.mode} initial`);
-  const initialScreenshot = await captureScreenshot(cdp, options.outDir, `${options.mode}-shell.png`);
+  validateShell(initialProbe, options.expectedOrigin, `${options.mode} initial`);
+  const initialScreenshot = await captureScreenshot(
+    cdp,
+    options,
+    `${options.mode}-shell.png`,
+    "before initial capture",
+  );
 
   const resized = runWindowAction(options.processId, "resize", 900, 650);
   await sleep(700);
   const resizedProbe = await probeShell(cdp);
-  validateShell(resizedProbe, options.expectedOrigins, `${options.mode} resized`);
+  validateShell(resizedProbe, options.expectedOrigin, `${options.mode} resized`);
   if (
     resizedProbe.viewport.width === initialProbe.viewport.width &&
     resizedProbe.viewport.height === initialProbe.viewport.height
@@ -449,8 +643,9 @@ async function inspectWindow(cdp, options) {
   }
   const resizedScreenshot = await captureScreenshot(
     cdp,
-    options.outDir,
+    options,
     `${options.mode}-shell-resized.png`,
+    "before resized capture",
   );
 
   const minimized = runWindowAction(options.processId, "minimize");
@@ -468,7 +663,7 @@ async function inspectWindow(cdp, options) {
     );
   }
   const afterRestoreProbe = await probeShell(cdp);
-  validateShell(afterRestoreProbe, options.expectedOrigins, `${options.mode} restored`);
+  validateShell(afterRestoreProbe, options.expectedOrigin, `${options.mode} restored`);
 
   if (consoleErrors.length > 0) {
     throw new Error(
@@ -487,12 +682,12 @@ async function inspectWindow(cdp, options) {
   };
 }
 
-function startProcess(command, args, options) {
+function startProcess(command, args, options, isolatedEnv) {
   const child = spawn(command, args, {
     cwd: repoRoot,
     env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${options.port} --remote-allow-origins=*`,
+      ...isolatedEnv,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${options.port} --remote-debugging-address=127.0.0.1`,
     },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
@@ -505,37 +700,78 @@ function startProcess(command, args, options) {
   child.stderr.on("data", (chunk) => {
     stderr += chunk.toString();
   });
+  let spawnError = null;
+  child.on("error", (error) => {
+    spawnError = error;
+  });
   const exit = new Promise((resolve) => {
-    child.on("exit", (code, signal) => resolve({ code, signal }));
+    child.once("exit", (code, signal) => {
+      resolve({
+        code,
+        signal,
+        ...(spawnError === null ? {} : { error: spawnError.message }),
+      });
+    });
+    child.once("error", () => {
+      resolve({ code: null, signal: null, error: spawnError?.message ?? "spawn failed" });
+    });
   });
   return { child, exit, getLogs: () => ({ stdout, stderr }) };
 }
 
-async function waitForExit(exitPromise, timeoutMs, label) {
-  const result = await Promise.race([
-    exitPromise.then((value) => ({ exited: true, value })),
-    sleep(timeoutMs).then(() => ({ exited: false })),
-  ]);
-  if (!result.exited) {
-    throw new Error(`${label} did not exit within ${timeoutMs} ms`);
+function killOwnedProcessTree(rootPid) {
+  let remaining;
+  try {
+    remaining = listOwnedCheapAppPids(rootPid);
+  } catch {
+    remaining = [];
   }
-  return result.value;
-}
-
-async function waitForPortClosed(port, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
+  for (const processId of remaining) {
     try {
-      await fetch(`http://127.0.0.1:${port}/`);
-      await sleep(400);
+      execFileSync("taskkill", ["/PID", String(processId), "/T", "/F"], {
+        stdio: "ignore",
+        timeout: 15000,
+        windowsHide: true,
+      });
     } catch {
-      return;
+      // Best-effort cleanup for an owned process that may have exited.
     }
   }
-  throw new Error(`Port ${port} is still accepting connections`);
 }
 
-async function runBuilt(options) {
+function cleanupStartedProcess(started, mode) {
+  if (started === null) {
+    return;
+  }
+  if (started.child.pid !== undefined) {
+    killOwnedProcessTree(started.child.pid);
+  }
+  if (started.child.exitCode === null) {
+    if (mode === "dev" && started.child.pid !== undefined) {
+      try {
+        execFileSync(
+          "taskkill",
+          ["/PID", String(started.child.pid), "/T", "/F"],
+          { stdio: "ignore", timeout: 15000, windowsHide: true },
+        );
+      } catch {
+        started.child.kill();
+      }
+    } else {
+      started.child.kill();
+    }
+  }
+}
+
+function assertIsolatedRunSafe(beforeState, isolated, realBefore) {
+  const afterState = snapshotAppState(isolated.dirs);
+  assertAppStateUnchanged(beforeState, afterState, "native smoke");
+  const realAfter = realAppDataPresence();
+  assertNoNewRealAppData(realAfter, realBefore);
+  return { appStateUnchanged: true, realAppDataUnchanged: true };
+}
+
+async function runBuilt(options, paths) {
   const exePath =
     options.exe ??
     path.join(
@@ -548,145 +784,202 @@ async function runBuilt(options) {
   if (!existsSync(exePath)) {
     throw new Error(`Built binary not found: ${exePath}`);
   }
-  const started = startProcess(exePath, [], options);
+  if (await isTcpPortOpen(vitePort)) {
+    throw new Error(
+      `Vite development server is still listening on port ${vitePort}; stop it before the built-binary smoke check.`,
+    );
+  }
+
+  const expectedOrigin = expectedOriginForMode("built");
+  const isolated = createIsolatedEnvironment();
+  const beforeState = snapshotAppState(isolated.dirs);
+  const realBefore = realAppDataPresence();
+  let started = null;
   let cdp = null;
   try {
-    const target = await waitForTarget(options.port, 30000);
-    const windowInfo = await waitForWindow(started.child.pid, 15000);
-    if (windowInfo.title !== "CheapApp") {
-      throw new Error(`Unexpected window title: ${windowInfo.title}`);
+    started = startProcess(exePath, [], options, isolated.env);
+    const rootPid = started.child.pid;
+    if (!Number.isInteger(rootPid) || rootPid <= 0) {
+      throw new Error("Built CheapApp process did not expose a valid owned process id.");
     }
-    if (windowInfo.visible !== true) {
-      throw new Error("Built CheapApp window is not visible");
-    }
+    const target = await waitForDebugTarget({
+      port: options.port,
+      expectedOrigin,
+      timeoutMs: 30000,
+    });
+    await assertTargetIdentity({
+      port: options.port,
+      expectedOrigin,
+      targetId: target.id,
+      stage: "built before window inspection",
+    });
+    const windowInfo = await waitForSingleWindow(rootPid, 15000);
     cdp = await connectCdp(target.webSocketDebuggerUrl);
     const evidence = await inspectWindow(cdp, {
       mode: "built",
-      processId: started.child.pid,
-      expectedOrigins: ["http://tauri.localhost"],
-      outDir: options.outDir,
+      port: options.port,
+      expectedOrigin,
+      targetId: target.id,
+      processId: rootPid,
+      runDir: paths.runDir,
     });
 
-    await runWindowAction(started.child.pid, "close");
-    const exitInfo = await waitForExit(started.exit, 15000, "Built CheapApp process");
-    await sleep(800);
-    const remaining = listCheapAppProcessIds();
-    if (remaining.length > 0) {
-      throw new Error(`CheapApp process still running after close: ${remaining.join(", ")}`);
-    }
-    const profiles = findProfileFiles(repoRoot);
-    if (profiles.length > 0) {
-      throw new Error(`Unexpected CheapApp profile files created: ${profiles.join(", ")}`);
-    }
+    await runWindowAction(rootPid, "close");
+    const rawExit = await awaitProcessExit(
+      started.exit,
+      15000,
+      "Built CheapApp process",
+    );
+    const exitReport = buildNativeExitReport(rawExit, "Built CheapApp process");
+    await waitForNoOwnedCheapAppPids(rootPid, 5000, "Built CheapApp process");
+    const remaining = listOwnedCheapAppPids(rootPid);
+    assertNoOwnedProcesses(remaining, "Built CheapApp process");
+    const isolatedCheck = assertIsolatedRunSafe(beforeState, isolated, realBefore);
+
     return {
       mode: "built",
       exePath: path.relative(repoRoot, exePath),
+      port: options.port,
+      expectedOrigin,
+      target: { id: target.id, url: target.url, type: target.type },
       windowInfo,
-      exitInfo,
-      remainingProcesses: remaining,
-      profileFiles: profiles,
+      exitInfo: exitReport,
+      nativeProcessExited: true,
+      remainingOwnedProcesses: remaining,
+      viteStoppedBeforeLaunch: true,
+      offlineLaunch: {
+        verified: false,
+        reason:
+          "The automated harness does not disable OS networking; a real offline launch remains a manual check.",
+      },
+      isolatedTest: {
+        isolatedLocationUsed: true,
+        ...isolatedCheck,
+      },
       ...evidence,
     };
   } finally {
     if (cdp !== null) {
       cdp.close();
     }
-    if (started.child.exitCode === null) {
-      started.child.kill();
+    cleanupStartedProcess(started, "built");
+    if (started !== null) {
+      const logs = started.getLogs();
+      writeFileSync(paths.stdoutLog, logs.stdout);
+      writeFileSync(paths.stderrLog, logs.stderr);
     }
-    const logs = started.getLogs();
-    writeFileSync(path.join(options.outDir, "built-stdout.log"), logs.stdout);
-    writeFileSync(path.join(options.outDir, "built-stderr.log"), logs.stderr);
+    removeIsolatedEnvironment(isolated.root);
   }
 }
 
-async function runDev(options) {
-  const command = process.platform === "win32" ? "cmd.exe" : "npm";
-  const args =
-    process.platform === "win32"
-      ? ["/d", "/s", "/c", "npm run tauri dev"]
-      : ["run", "tauri", "dev"];
-  const existing = listCheapAppProcessIds();
-  if (existing.length > 0) {
-    throw new Error(`Existing CheapApp processes must be closed first: ${existing.join(", ")}`);
+async function runDev(options, paths) {
+  if (await isTcpPortOpen(vitePort)) {
+    throw new Error(
+      `Port ${vitePort} is already in use; stop existing development servers before the dev smoke check.`,
+    );
   }
-  const started = startProcess(command, args, options);
+  const command = "cmd.exe";
+  const args = ["/d", "/s", "/c", "npm run tauri dev"];
+  const expectedOrigin = expectedOriginForMode("dev");
+  const isolated = createIsolatedEnvironment();
+  const beforeState = snapshotAppState(isolated.dirs);
+  const realBefore = realAppDataPresence();
+  let started = null;
   let cdp = null;
   try {
-    const target = await waitForTarget(options.port, 240000);
-    let processIds = listCheapAppProcessIds();
-    const pidDeadline = Date.now() + 30000;
-    while (processIds.length === 0 && Date.now() < pidDeadline) {
-      await sleep(400);
-      processIds = listCheapAppProcessIds();
+    started = startProcess(command, args, options, isolated.env);
+    const rootPid = started.child.pid;
+    if (!Number.isInteger(rootPid) || rootPid <= 0) {
+      throw new Error("Tauri dev wrapper did not expose a valid owned process id.");
     }
-    const appProcessId = processIds[0];
-    if (appProcessId === undefined) {
-      throw new Error("Could not find the CheapApp process started by tauri dev");
-    }
-    const windowInfo = await waitForWindow(appProcessId, 30000);
-    if (windowInfo.title !== "CheapApp") {
-      throw new Error(`Unexpected window title: ${windowInfo.title}`);
-    }
+    const target = await waitForDebugTarget({
+      port: options.port,
+      expectedOrigin,
+      timeoutMs: 240000,
+    });
+    const appProcessId = await waitForOwnedCheapAppPid({
+      rootPid,
+      timeoutMs: 30000,
+      listOwnedFn: listOwnedCheapAppPids,
+      label: "CheapApp development app process",
+    });
+    await assertTargetIdentity({
+      port: options.port,
+      expectedOrigin,
+      targetId: target.id,
+      stage: "dev before window inspection",
+    });
+    const windowInfo = await waitForSingleWindow(appProcessId, 30000);
     cdp = await connectCdp(target.webSocketDebuggerUrl);
     const evidence = await inspectWindow(cdp, {
       mode: "dev",
+      port: options.port,
+      expectedOrigin,
+      targetId: target.id,
       processId: appProcessId,
-      expectedOrigins: ["http://127.0.0.1:1420"],
-      outDir: options.outDir,
+      runDir: paths.runDir,
     });
 
     await runWindowAction(appProcessId, "close");
-    await waitForExit(started.exit, 25000, "Tauri dev command");
-    await sleep(1000);
-    const remaining = listCheapAppProcessIds();
-    if (remaining.length > 0) {
-      throw new Error(`CheapApp process still running after close: ${remaining.join(", ")}`);
-    }
-    await waitForPortClosed(1420, 10000);
-    const profiles = findProfileFiles(repoRoot);
-    if (profiles.length > 0) {
-      throw new Error(`Unexpected CheapApp profile files created: ${profiles.join(", ")}`);
-    }
+    await waitForNoOwnedCheapAppPids(
+      rootPid,
+      20000,
+      "CheapApp development app process",
+    );
+    const rawWrapperExit = await awaitProcessExit(
+      started.exit,
+      25000,
+      "Tauri dev wrapper",
+    );
+    const exitReport = buildDevExitReport(rawWrapperExit, "Tauri dev wrapper");
+    const remaining = listOwnedCheapAppPids(rootPid);
+    assertNoOwnedProcesses(remaining, "CheapApp development app process");
+    await waitForPortClosed(vitePort, 15000);
+    const isolatedCheck = assertIsolatedRunSafe(beforeState, isolated, realBefore);
+
     return {
       mode: "dev",
       processId: appProcessId,
+      port: options.port,
+      expectedOrigin,
+      target: { id: target.id, url: target.url, type: target.type },
       windowInfo,
-      remainingProcesses: remaining,
-      profileFiles: profiles,
+      exitInfo: exitReport,
+      nativeProcessExited: true,
+      remainingOwnedProcesses: remaining,
       devServerClosed: true,
+      isolatedTest: {
+        isolatedLocationUsed: true,
+        ...isolatedCheck,
+      },
       ...evidence,
     };
   } finally {
     if (cdp !== null) {
       cdp.close();
     }
-    if (started.child.exitCode === null) {
-      if (process.platform === "win32" && started.child.pid !== undefined) {
-        try {
-          execFileSync("taskkill", ["/PID", String(started.child.pid), "/T", "/F"], {
-            stdio: "ignore",
-          });
-        } catch {
-          started.child.kill();
-        }
-      } else {
-        started.child.kill();
-      }
+    cleanupStartedProcess(started, "dev");
+    if (started !== null) {
+      const logs = started.getLogs();
+      writeFileSync(paths.stdoutLog, logs.stdout);
+      writeFileSync(paths.stderrLog, logs.stderr);
     }
-    const logs = started.getLogs();
-    writeFileSync(path.join(options.outDir, "tauri-dev-stdout.log"), logs.stdout);
-    writeFileSync(path.join(options.outDir, "tauri-dev-stderr.log"), logs.stderr);
+    removeIsolatedEnvironment(isolated.root);
   }
 }
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   requireWindows(options.mode === "dev" ? "Dev" : "Built");
-  mkdirSync(options.outDir, { recursive: true });
-  const result = options.mode === "dev" ? await runDev(options) : await runBuilt(options);
-  const reportPath = path.join(options.outDir, "report.json");
-  writeFileSync(reportPath, `${JSON.stringify(result, null, 2)}\n`);
+  assertOutsideRepository(options.outDir, repoRoot);
+  options.port = await selectDebugPort(options.port);
+  const paths = resolveRunOutputPaths(options.outDir, options.mode);
+  mkdirSync(paths.runDir, { recursive: true });
+  const result =
+    options.mode === "dev"
+      ? await runDev(options, paths)
+      : await runBuilt(options, paths);
+  writeJsonReport(paths.reportPath, result);
   const summary = {
     mode: result.mode,
     title: result.initialProbe.title,
@@ -696,14 +989,21 @@ async function main() {
     resizedViewport: result.resizedProbe.viewport,
     consoleErrors: result.consoleErrors.length,
     consoleWarnings: result.consoleWarnings.length,
-    screenshots: result.screenshots.map((file) => path.relative(repoRoot, file)),
-    report: path.relative(repoRoot, reportPath),
-    exitInfo: result.exitInfo ?? null,
+    screenshots: result.screenshots,
+    report: path.relative(options.outDir, paths.reportPath),
+    logFiles: [
+      path.basename(paths.stdoutLog),
+      path.basename(paths.stderrLog),
+    ],
+    exitInfo: result.exitInfo,
+    offlineLaunch: result.offlineLaunch ?? null,
   };
   process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
 }
 
 main().catch((error) => {
-  process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  process.stderr.write(
+    `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`,
+  );
   process.exitCode = 1;
 });

@@ -101,3 +101,19 @@ Minimum `progress.md` fields: change ID, phase, timestamp with zone, objective, 
 - Validate actual artifact counts against expected counts before reporting completion. At minimum reconcile project documents, memory documents, root documents, change specifications, owner decisions Q01–Q20, acceptance examples A01–A22, and B0 scenarios B01–B05 against the master specification and this repository's current authorized phase.
 - Reconcile memory and documentation with actual repository state after each meaningful step. Correct stale links, inaccurate completion claims, and attribution errors immediately, and record what actually exists and what remains pending.
 - Report commands with their exact outcomes (pass, fail, exit code, test counts) and list checks not run with reasons. Never claim a blocked or pending host check passed based on a different host or a DOM-only test.
+
+## 8. Repository security (permanent requirements for a public repository)
+
+Treat this repository as publicly accessible at all times, including private-looking branches, local worktrees, test fixtures, generated reports, and Git history. Every coding agent MUST:
+
+- Never commit or write secrets, credentials, API keys, access tokens, private keys, real financial data, real user profiles, or private logs into tracked files, fixtures, memory, commit messages, screenshots, generated reports, or agent prompts.
+- Use synthetic data only for tests, examples, and documentation.
+- Review every new or changed file for sensitive information before requesting commit approval, and inspect untracked and binary files as well as ordinary diffs.
+- Review the complete outgoing change set, including previously created commits and untracked content, before requesting push approval.
+- Keep secrets out of documentation, agent memory, screenshots, logs, and generated verification reports. Store private verification artifacts only in ignored local locations and never include unrelated user files or windows.
+- Maintain `.gitignore` whenever introducing a new tool, dependency, local storage format, profile/backup format, or generated output. Do not rely on `.gitignore` to remove files already tracked or present in history.
+- Never assume an ignored file is encrypted or otherwise protected. Ignore rules only prevent accidental tracking; they do not secure local data.
+- Preserve intended public content: `AGENTS.md`, `openspec/RULES.md`, project specifications and memory, public security documentation and encryption design, source code and configuration templates, lockfiles, required application assets, and safe synthetic fixtures. Do not remove legitimate security documentation merely because it describes security mechanisms.
+- Do not upload repository contents to external scanning or storage services without explicit human authorization. Prefer established local secret-scanning tools when available.
+- Record reusable security findings and lessons in OpenSpec memory without reproducing secret values. Report affected paths and Git references, severity, and recommended remediation/rotation; never rewrite Git history automatically, and request explicit human approval before any destructive remediation.
+- Never claim that the repository is completely secure based solely on automated scanning. State actual scan coverage, tools used, and limitations.

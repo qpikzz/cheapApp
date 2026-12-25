@@ -138,6 +138,18 @@ Every theme defines at least:
 
 All five themes must ship together at first product release (Q16). Each theme defines the full semantic token set above; illustrative values below are proposed engineering defaults to be contrast-tested before implementation. Theme direction names are binding: Light, Dark, Y2K, Premium, Cosmos.
 
+Essential control boundaries use `--color-border-strong`. The proposed values below were rechecked against the project's 3:1 non-text contrast target after correcting Light, Dark, and Cosmos (initial Light and Cosmos values measured 2.96:1 and 2.71:1 against `--color-bg` and also failed against some adjacent surfaces). Measured `--color-border-strong` contrast per surface:
+
+| Theme | vs `--color-bg` | vs `--color-surface` | vs `--color-surface-raised` | vs `--color-surface-sunken` |
+|---|---|---|---|---|
+| Light | 3.60:1 | 3.36:1 | 3.60:1 | 3.12:1 |
+| Dark | 3.97:1 | 3.62:1 | 3.27:1 | 4.08:1 |
+| Y2K | 6.69:1 | 7.30:1 | 7.07:1 | 6.04:1 |
+| Premium | 8.40:1 | 7.94:1 | 7.43:1 | 8.55:1 |
+| Cosmos | 3.53:1 | 3.35:1 | 3.15:1 | 3.53:1 |
+
+Re-verify these ratios when tokens change and in the release theme review; the blank B0 shell does not use these theme tokens.
+
 ### 8.1 Light
 
 - **Direction**: clean daylight workspace with neutral gray surfaces and a calm blue accent; ideal for long spreadsheet-replacement sessions.
@@ -151,7 +163,7 @@ All five themes must ship together at first product release (Q16). Each theme de
 | `--color-surface-raised` | `#FFFFFF` |
 | `--color-surface-sunken` | `#ECEFF3` |
 | `--color-border` | `#C9D0D9` |
-| `--color-border-strong` | `#8C97A6` |
+| `--color-border-strong` | `#7C8898` |
 | `--color-text` | `#1A1D21` |
 | `--color-text-muted` | `#525C69` |
 | `--color-text-inverse` | `#FFFFFF` |
@@ -185,7 +197,7 @@ All five themes must ship together at first product release (Q16). Each theme de
 | `--color-surface-raised` | `#1E242E` |
 | `--color-surface-sunken` | `#0B0D11` |
 | `--color-border` | `#3A4452` |
-| `--color-border-strong` | `#5A6779` |
+| `--color-border-strong` | `#657488` |
 | `--color-text` | `#F2F5F8` |
 | `--color-text-muted` | `#AEB8C4` |
 | `--color-text-inverse` | `#10131A` |
@@ -287,7 +299,7 @@ All five themes must ship together at first product release (Q16). Each theme de
 | `--color-surface-raised` | `#101218` |
 | `--color-surface-sunken` | `#000000` |
 | `--color-border` | `#2A2F3A` |
-| `--color-border-strong` | `#4A5364` |
+| `--color-border-strong` | `#59647A` |
 | `--color-text` | `#F2F2F2` |
 | `--color-text-muted` | `#A3A9B5` |
 | `--color-text-inverse` | `#05070B` |

@@ -5,7 +5,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-001 — Statement and account balances are independent
 
 - **Status**: Accepted
-- **Origin**: Owner (Q08)
+- **Origin**: Owner (Q08 covers credit debt subtraction and unused credit limits); master specification sections 6, 7.05, and 7.06 for independent manual balances (no Q item covers balance independence)
 - **Context**: Spreadsheet-style statements record cash flow, while account balances are periodic observations. Posting every statement row to an account would invent balance movements that the user did not observe.
 - **Choice**: Recording, editing, or deleting a statement row never changes a manually observed account balance. Credit debt subtracts from net worth once; unused credit limits never contribute.
 - **Rationale**: Preserves the distinction between activity and observed balances and matches the binding decision ledger.
@@ -17,7 +17,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-002 — Recommendations are suggestions only
 
 - **Status**: Accepted
-- **Origin**: Owner (Q02, Q03, Q10)
+- **Origin**: Owner (Q02 and Q03 cover reserve coverage; Q10 covers no unused-limit carryover); master specification section 7.10 for recommendation-only distribution
 - **Context**: Users decide where surplus goes; the application must not move money or silently reassign budgets.
 - **Choice**: Budget summary recommends `max(0, actual delta) × share / 100` for user-selected destination accounts. A complete allocation is exactly 100%. The application never transfers money, creates postings, or adjusts account history. Reserve coverage uses only accounts chosen for the reserve; primary coverage divides by the selected month's actual expenses and secondary coverage divides by average expenses across the last three closed months, with zero handled explicitly. Unused limits do not carry over.
 - **Rationale**: Keeps the human in control and makes the arithmetic observable.
@@ -29,7 +29,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-003 — Profiles are independent, portable encrypted files
 
 - **Status**: Accepted
-- **Origin**: Owner (Q11, Q12)
+- **Origin**: Owner (Q11 automatic backups; Q12 manual logout and logout on close); master specification sections 7.01–7.03 for independent portable profiles and backup behavior
 - **Context**: Several people may share one computer, and a profile must open on another machine without a server or account.
 - **Choice**: Each profile is one portable encrypted file opened by file path and password. Manual logout and closing the application end access; there is no idle or OS-lock automatic logout in MVP. Automatic backups create at most one encrypted monthly copy per profile in a selected directory, retain three calendar months, and can be disabled.
 - **Rationale**: Portability and local ownership without a hosted account or server.
@@ -41,7 +41,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-004 — Currency model separates base, display, and native currency
 
 - **Status**: Accepted
-- **Origin**: Owner (binding currency model in master specification section 7.08)
+- **Origin**: Master specification section 7.08 (binding currency model; no separate Q entry)
 - **Context**: Users may hold accounts in multiple currencies and view totals in a reversible display currency without rewriting history.
 - **Choice**: The accounting base currency is immutable per profile. Display currency is a reversible top-level selection that changes views and entry defaults without rewriting stored history. Each object keeps its native currency and dated conversion facts. Bank of Russia rates are used unless manually overridden, with `A × S / T` conversion when RUB per source unit is `S` and RUB per target unit is `T`. Unavailable differs from zero.
 - **Rationale**: Preserves historical facts and avoids repeated conversion of rounded display values.
@@ -77,7 +77,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-007 — Categories start small and archive to preserve history
 
 - **Status**: Accepted
-- **Origin**: Owner (Q04, Q05)
+- **Origin**: Owner (Q04, Q05); master specification section 7.04
 - **Context**: Heavy category setup discourages use, but deleting referenced categories would corrupt history.
 - **Choice**: Start with 3–4 common parent categories total and 3–4 subcategories in each, covering income and expenses. Referenced categories and subcategories are archived instead of deleted, preserving stable IDs and historical links. Renames retain history.
 - **Rationale**: Fast onboarding without breaking historical reports.
@@ -101,7 +101,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-009 — Planning warns on closed months without blocking reality
 
 - **Status**: Accepted
-- **Origin**: Owner (Q01, Q09)
+- **Origin**: Owner (Q01 closed-month warnings, Q09 no recurring entries or drafts, Q10 no carryover); master specification sections 7.09 and 7.12 for overrun-warning placement and non-blocking expenses
 - **Context**: Users sometimes need to correct a closed month, and real expenses can exceed a plan.
 - **Choice**: Warn before editing a closed month and recalculate affected reports. Overrun warnings appear only on Home and never block real expenses. There are no recurring entries or automated drafts, and unused limits never roll into another month.
 - **Rationale**: Keeps records accurate and flexible while preserving plan history.
@@ -113,7 +113,7 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 ## DEC-010 — AI, market data, exchange, holdings, and support are optional, permissioned, and never silent writers
 
 - **Status**: Accepted
-- **Origin**: Owner (Q06, Q07, Q13, Q14, Q17, Q18, Q19)
+- **Origin**: Owner (Q06, Q07 holdings; Q13, Q14 data exchange; Q17, Q18 AI; Q19 support); master specification sections 7.11–7.16 for provider boundaries, permissions, preview/confirm, and support placements
 - **Context**: Network services can add value but must not expose financial records or mutate data without consent.
 - **Choice**: AI is in M1 with local endpoint or optional external provider using the user's key. AI analyzes and prepares previewed changes; applying requires explicit confirmation and revalidation. Permissions are enforced in application code, not only by prompts. Market fetching is optional and client-initiated; unavailable prices never become synthetic zeros. Settings imports prepared XLSX and CSV only; export is human-readable XLSX. Voluntary support belongs to M1 and can be disabled. Holdings store dated quantities, current valuation, and capital history, with custom assets and manual prices allowed.
 - **Rationale**: User control, privacy, and predictable behavior without forcing network dependencies.
