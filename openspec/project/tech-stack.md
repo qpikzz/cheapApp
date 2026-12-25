@@ -6,7 +6,7 @@ This document records the actual B0 toolchain, commands, reasons, platform diffe
 
 - **B0 desktop shell**: implemented and buildable (Tauri 2 + Rust + React + strict TypeScript + Vite + npm).
 - **Phase 1 documentation**: present (this document and related project/memory documents).
-- **OpenSpec change specifications**: four changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) have complete artifacts and strict-validated delta specs. The other 13 home only `.openspec.yaml` and a placeholder `README.md`; their proposal, design, tasks, progress log, and delta spec remain **pending later phases**. Do not treat placeholder directories as completed specs.
+- **OpenSpec change specifications**: nine changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) have complete artifacts and strict-validated delta specs (45 required artifacts). The other 8 changes home only `.openspec.yaml` and a placeholder `README.md`; their proposal, design, tasks, progress log, and delta spec remain **pending later phases**. Do not treat placeholder directories as completed specs.
 - **M1 product capabilities**: documented as planned only; no M1 feature dependencies are installed and no M1 code exists.
 
 ## 2. Actual B0 versions and tested host
@@ -43,21 +43,22 @@ Manifest ranges in `package.json` are caret/tilde ranges for ordinary dependenci
 
 ### Observed verification results on the B0 host
 
-The following actual results were observed on the B0 host (Phase 1 and Phase 2 authorization):
+The following actual results were observed on the B0 host (Phase 1–Phase 3 authoring):
 
 | Command | Result | Notes |
 |---|---|---|
 | `npm run typecheck` | Passed (exit 0) | Strict TypeScript checks for app and tooling configs |
 | `npm test` | Passed (2 files, 28 tests) | Vitest + jsdom blank-root suite plus native smoke helper fixtures |
-| `npm run build` | Passed (exit 0) | Strict typecheck + Vite production build; rerun during Phase 2 authoring |
+| `npm run build` | Passed (exit 0) | Strict typecheck + Vite production build; rerun during Phase 2 and after Phase 3 documentation reconciliation |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Passed (exit 0) | Rust formatting |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | Passed (exit 0) | Rust shell compiles |
 | `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` | Passed (exit 0) | No warnings in shell |
 | `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js` |
-| `npm run validate:specs` | 4 passed, 13 failed | Strict validation passes for the four populated changes; the 13 placeholder changes fail with "Change must have at least one delta" |
+| `npm run validate:specs` | 9 passed, 8 failed | Strict validation passes for the nine populated changes; the 8 placeholder changes fail with "Change must have at least one delta" |
+| Owner-reported manual launch | Reported observed on Windows | Project owner reported manually launching and observing the expected blank window; not automated native/built/offline/resize/close/Linux evidence |
 | Native dev shell and built-binary smoke | Not run | Requires an interactive graphical host; record actual per-target evidence in the B0 progress log (pending) |
 
-Native window launch, resize, close, and built-binary smoke verification are documented as a procedure under `tests/native/README.md`. A native smoke run requires a graphical host; native smoke is pending for all targets in this Phase 1 record, and Arch Linux and Ubuntu hosts are unavailable. DOM tests do not prove native window behavior.
+Native window launch, resize, close, and built-binary smoke verification are documented as a procedure under `tests/native/README.md`. Automated native smoke remains pending for all targets; the only current native observation is the owner's reported manual Windows blank-window observation, which does not verify built-binary/offline/resize/close behavior. Arch Linux and Ubuntu hosts are unavailable. DOM tests do not prove native window behavior.
 
 ## 3. Why this stack (B0 engineering defaults)
 
@@ -125,7 +126,7 @@ Notes:
 
 - `npm run build` is typecheck plus production frontend build; it does not compile Rust.
 - `npm test` is one-shot Vitest; `test:watch` is interactive.
-- `npm run validate:specs` passes strict validation for the four populated changes and fails only for the 13 remaining placeholder changes with "no deltas". The overall command is not passing; do not suppress failures for populated changes.
+- `npm run validate:specs` passes strict validation for the nine populated changes and fails only for the 8 remaining placeholder changes with "no deltas". The overall command is not passing; do not suppress failures for populated changes.
 - `cargo test` currently discovers zero Rust tests because B0 Rust code is only the shell entry point; report that honestly rather than claiming Rust test coverage.
 
 ## 5. Repository tooling configuration

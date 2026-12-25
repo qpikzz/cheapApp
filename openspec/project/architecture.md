@@ -138,6 +138,7 @@ User keystroke
 - Conversion: with RUB per one source unit `S` and RUB per one target unit `T`, `A × S / T`; RUB has unit rate 1.
 - Offline: offer latest cached rate no later than requested date, show age, allow manual entry; if none, request rate or mark pending/incomplete. Never invent a rate, silently use future data, or treat unavailable as zero.
 - Never repeatedly convert rounded display values. Copying a plan retains native values and refreshes base equivalents; saved base equivalents are frozen at save time.
+- Default `currency-policy-v1` (DEC-012): JPY-like zero-minor-digit currencies use 0 minor digits; other supported fiat uses 2; rates retain source precision; intermediate conversion uses exact/rational or checked decimal with at least 12 fractional digits; final target amounts round once, half away from zero; converted facts record the policy version. Binary floating point is prohibited.
 
 ### 4.6 Holdings and market data
 
@@ -262,7 +263,7 @@ Consumers link to the owning capability instead of duplicating formulas.
 ## 10. Testing strategy
 
 - **B0 actual**: Vitest/jsdom blank-root tests (6 tests) verify one empty mounted `main[data-testid="cheapapp-blank-root"]`, no starter content/controls/media/text, missing-mount detection, visible-child detection, visible-text detection, and loud failure when `#root` is missing. Native smoke procedure exists under `tests/native/README.md`; Linux hosts pending.
-- **Planned capability tests** are to be specified in each change's `tasks.md` and delta spec scenarios. Current status: none of the M1 specs or tests exist yet; see [traceability.md](traceability.md).
+- **Planned capability tests** are to be specified in each change's `tasks.md` and delta spec scenarios. Nine changes (45 required artifacts) have authored specs with named scenarios; implementation tasks and tests remain planned/executed nowhere for M1. See [traceability.md](traceability.md).
 - Test placement: frontend unit tests under `tests/unit/`; native smoke instructions/scripts under `tests/native/`.
 - Tests must be non-vacuous, use synthetic data only, cover normal/failure/boundary paths, and distinguish planned scenarios from executed evidence.
 - State actual OS coverage; DOM tests do not prove native behavior.

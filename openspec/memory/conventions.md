@@ -31,6 +31,7 @@ These conventions support consistent implementation and review. Standing agent r
 - Use currency-aware precision and explicit rounding. Do not repeatedly convert rounded display values.
 - Display currency is a reversible view selection; base currency is immutable per profile; object-native currency is preserved.
 - Rates carry source, effective date, nominal units, and manual-override status. Unavailable is distinct from zero.
+- Currency precision follows engineering default `currency-policy-v1` (DEC-012): JPY-like zero-minor-digit currencies use 0 minor digits, other supported fiat uses 2, preserve source rate precision, compute with exact/rational or checked decimal arithmetic (at least 12 fractional intermediate digits), round final target amounts once half away from zero, and store the policy version with converted facts. Never use binary floating-point for authoritative money.
 - Allocation uses the proposed deterministic rule: floor positive shares to minor units, assign leftover units by largest fractional remainder, and break ties by stable account ID.
 
 ## Dates in memory and progress
@@ -53,13 +54,13 @@ These conventions support consistent implementation and review. Standing agent r
 - Tests are non-vacuous and cover normal, failure, and boundary paths. Never add empty tests solely to make a command pass.
 - Use synthetic data only. Never put real financial data, secrets, profiles, or private logs in fixtures.
 - Record actual commands and outcomes in the active change's `progress.md`. Distinguish discovered tests from meaningful coverage and planned scenarios from executed tests.
-- State actual OS coverage. A browser or DOM test does not prove native window behavior.
+- State actual OS coverage and method. A browser or DOM test does not prove native window behavior, and an owner-reported manual observation does not prove automated, built-binary, offline, or other-target behavior.
 
 ## Verification and completion states
 
 - Distinguish **planned**, **implemented**, **tested**, **blocked**, and **reviewed** states explicitly in memory, progress logs, traceability, and reports. Never merge them.
 - Never treat a placeholder directory, metadata-only `.openspec.yaml`, empty template, or 1-line placeholder README as a completed spec, design, task list, or progress log.
-- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (for example project docs, memory docs, root docs, 4 populated change spec sets with 20 artifacts plus 13 placeholders, Q01–Q20, A01–A22, B01–B05).
+- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (for example project docs, memory docs, root docs, 9 populated change spec sets with 45 artifacts plus 8 placeholders, Q01–Q20, A01–A22, B01–B05).
 - Report exact commands and outcomes; list checks not run with reasons. Planned scenarios are not executed tests.
 - Apply the full verification and reporting integrity rules in [openspec/RULES.md](../RULES.md) section 7; this section summarizes them for documentation work.
 

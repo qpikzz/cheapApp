@@ -1,6 +1,6 @@
 # CheapApp agent entry point
 
-CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 bootstrap shell plus Phase 1 foundation documentation and Phase 2 specification authoring**: a buildable Tauri 2 desktop shell with an intentionally blank window, tooling, tests, project foundation documents, and reconciled memory. Four change specifications (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) are populated and strict-validated; the remaining 13 `add-*` change directories are placeholders pending later phases. Product features are planned but not implemented.
+CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 bootstrap shell plus Phase 1 foundation documentation, Phase 2 specification authoring, and Phase 3 financial-core specification authoring**: a buildable Tauri 2 desktop shell with an intentionally blank window, tooling, tests, project foundation documents, and reconciled memory. Nine change specifications (`bootstrap-desktop-shell` and eight `add-*` changes) are populated and strict-validated; the remaining 8 `add-*` change directories are placeholders pending later phases. Product features are planned but not implemented.
 
 ## Start here
 
@@ -19,7 +19,7 @@ CheapApp is a local-first personal budgeting desktop application. The current re
 | `openspec/project/` | Product, technical baseline, architecture, security, design system, roadmap, and traceability documents |
 | `openspec/memory/` | Persistent handoff index, decisions, lessons, known issues, and conventions |
 | `openspec/specs/` | Verified baseline capabilities only; populated when a change is archived |
-| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-profiles`, `add-profile-storage`, and `add-backups` are populated proposed M1a changes; 13 other `add-*` changes remain placeholders |
+| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` are populated proposed changes; 8 other `add-*` changes remain placeholders |
 | `openspec/changes/archive/` | Completed and synchronized changes only |
 | `src/` | React and strict TypeScript frontend for the B0 blank shell |
 | `src-tauri/` | Tauri 2 Rust shell and configuration |
@@ -27,8 +27,8 @@ CheapApp is a local-first personal budgeting desktop application. The current re
 
 ## Boundary of the current assignment
 
-- B0 bootstrap is implemented and documented: one native window titled CheapApp with a deliberately blank client area, build tooling, checks, tests, agent workflow, and project documentation. Native launch/resize/close and built-binary smoke evidence is still pending.
-- M1 product capabilities are planned as proposed changes and must not be implemented at B0. The four populated changes have `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`; the 13 remaining changes still have placeholder README and metadata files only. Planned scenarios are not executed tests. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
+- B0 bootstrap is implemented and documented: one native window titled CheapApp with a deliberately blank client area, build tooling, checks, tests, agent workflow, and project documentation. The project owner reported observing the expected blank window after a manual Windows launch; that report is not automated native/built/offline smoke or resize/close/Linux verification, which remain pending.
+- M1 product capabilities are planned as proposed changes and must not be implemented at B0. The 9 populated changes have `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`; the 8 remaining changes still have placeholder README and metadata files only. Planned scenarios are not executed tests. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
 - Do not make live provider requests during bootstrap.
 - Do not commit, push, publish, deploy, or open a pull request unless a human gives separate explicit approval for that specific Git action. See `openspec/RULES.md` for the review gates.
 

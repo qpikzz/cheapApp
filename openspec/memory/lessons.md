@@ -68,3 +68,10 @@ Each entry records a symptom, cause, fix, and prevention. Legacy entries are exp
 - **Cause**: Target selection matched by name or first page rather than exact parsed origin and proven process ownership; exit handling observed completion without asserting status; output paths were not mode-specific.
 - **Fix**: Added `tests/native-smoke-lib.mjs` and 22 synthetic fixture tests for isolated per-run loopback ports, exact mode origins, ambiguous-target rejection, identity rechecks, owned process/window guards, normal exit/timeout/signal/spawn assertions, mode-separated private temp output, repository-output refusal, and isolated application state. Native scripts now refuse unproven conditions.
 - **Prevention**: Never treat a running process or accessible page as owned evidence; fail closed on ambiguity and verify identity before interaction, assert successful exits, and distinguish wrapper status from app status. Fixture passes are still not native launch verification.
+
+### LES-010 — Owner-reported manual observation is not automated native evidence
+
+- **Symptom**: A human reports seeing the expected blank window after manually launching the app, while no native harness run, built-binary check, offline observation, resize/close test, or Linux evidence exists.
+- **Cause**: Manual observation can easily be folded into a generic "native verified" claim even though it covers a different method and narrower scope.
+- **Fix**: Record the owner-reported manual Windows blank-window observation in the B0 progress and memory, explicitly labeling it as manual and preserving automated/built/offline/resize/close/Linux gaps.
+- **Prevention**: Name the observer, method, host, and scope for every native claim; never let manual observation satisfy automated harness scenarios or per-target verification requirements.

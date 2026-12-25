@@ -17,12 +17,13 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - Phase 1 project foundation documents: `README.md`, `CHANGELOG.md`, `openspec/project/product.md`, `tech-stack.md`, `architecture.md`, `security.md`, `design-system.md`, `roadmap.md`, and `traceability.md`.
 - Mandatory verification and reporting integrity rules and permanent public-repository security requirements in `openspec/RULES.md`.
 - Complete change artifacts and strict-validated delta specs for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups` (20 required artifacts).
+- Complete change artifacts and strict-validated delta specs for `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (25 additional required artifacts; 45 total across nine populated changes).
 - Native smoke helper library and 22 synthetic fixture tests covering owned loopback target selection, exact run-mode origins, ambiguity rejection, process ownership, normal and abnormal exit handling, mode-separated output, and repository-output refusal.
 
 ### Changed
 
 - Reconciled `openspec/memory/` documents with actual repository state: corrected placeholder change status, fixed broken links, added owner decision Q20 coverage, corrected decision attribution, fixed a typo, and separated verified from planned work.
-- Updated `AGENTS.md`, `README.md`, project documents, and memory so four populated changes and 13 remaining placeholders are reported accurately.
+- Updated `AGENTS.md`, `README.md`, project documents, and memory so the then-four populated changes and 13 remaining placeholders were reported accurately; Phase 3 reconciliation now records nine populated changes, 45 artifacts, and 8 placeholders, plus the owner-reported manual Windows blank-window observation.
 - Hardened native smoke scripts with isolated loopback debugging endpoints, owned process and single-window checks, per-mode private evidence outside the repository, isolated application state, and explicit dev/built exit reporting.
 - Corrected design-system strong-border contrast values and extended `.gitignore` for secrets, profiles, backups, evidence, build outputs, and user application data.
 
@@ -33,6 +34,6 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 
 ### Pending (not completed)
 
-- Proposal, design, task list, progress log, and delta spec for the 13 remaining placeholder `add-*` changes remain pending later phases. Placeholder directories are not treated as completed work.
-- Native dev and built smoke evidence for Windows, Arch Linux, and Ubuntu remains pending; no native GUI run has been recorded.
+- Proposal, design, task list, progress log, and delta spec for the 8 remaining placeholder `add-*` changes (`add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) remain pending later phases. Placeholder directories are not treated as completed work.
+- Automated native dev/built smoke, real offline launch, resize/close, and per-target evidence for Windows, Arch Linux, and Ubuntu remain pending. The owner-reported manual Windows blank-window observation is recorded separately from automated harness evidence.
 - All M1 product implementation and tests remain unstarted.

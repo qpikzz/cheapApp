@@ -45,7 +45,7 @@ The profile lifecycle has cross-change dependencies on verified storage replacem
 
 ## Git and review state
 
-Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action.
+Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action. Current Phase 3 state: `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked (see `openspec/memory/index.md`). Phase 2 documentation later passed independent human review for snapshot `ce53043`; this is review evidence only, not M1 implementation or authorization for a new Git action.
 
 ## Final verification update (2026-12-25T10:08:41+05:00)
 

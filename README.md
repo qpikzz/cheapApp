@@ -4,11 +4,11 @@ CheapApp is a local-first personal budgeting desktop application. The name plays
 
 ## Current status
 
-The repository is at **B0 bootstrap plus Phase 1 documentation and Phase 2 specification authoring**:
+The repository is at **B0 bootstrap plus Phase 1 documentation, Phase 2 specification authoring, and Phase 3 financial-core specification authoring**:
 
-- **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass; native launch, resize, and built-binary smoke checks are not yet recorded per target.
+- **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass. The project owner reported manually launching the app on Windows and observing the expected blank window; automated native dev/built, offline, resize/close, and Linux checks remain unrecorded per target.
 - **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
-- **Populated in Phase 2**: complete change artifacts and strict-validated delta specs for four changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups` (20 required artifacts). The remaining 13 proposed M1 changes still contain only placeholder metadata and README files pending later phases.
+- **Populated in Phases 2–3**: complete change artifacts and strict-validated delta specs for nine changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (45 required artifacts). The remaining 8 proposed M1 changes (`add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) still contain only placeholder metadata and README files pending later phases.
 - **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
 
 See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and [openspec/project/traceability.md](openspec/project/traceability.md) for the capability, owner-decision, and acceptance-scenario inventory.
@@ -17,11 +17,11 @@ See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones an
 
 | Target | Status | Notes |
 |---|---|---|
-| Windows (MSVC + WebView2) | Targeted; B0 frontend, unit, and compile checks ran on a Windows host | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Native launch/built-binary smoke is still pending and must be recorded. |
+| Windows (MSVC + WebView2) | Targeted; B0 frontend, unit, and compile checks ran on a Windows host; owner reported manual blank-window observation | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Automated native dev/built-binary smoke, real offline launch, and resize/close evidence remain pending and must be recorded. |
 | Arch Linux (WebKitGTK 4.1) | Targeted, not run | Package names differ by distribution; verify the official Tauri 2 prerequisites before installing anything. |
 | Ubuntu (WebKitGTK 4.1) | Targeted, not run | Same prerequisite check as Arch Linux. |
 
-The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). Native launch, resize, and built-binary checks have not yet been recorded per target and must be run separately on each host because a DOM test does not prove native window behavior.
+The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). The owner-reported manual Windows observation is not a substitute for automated native launch, resize, built-binary, offline, or per-target evidence; those checks have not yet been recorded per target and must be run separately on each host because a DOM test does not prove native window behavior.
 
 ## Prerequisites
 
@@ -100,7 +100,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-`npm run validate:specs` passes strictly for the four populated changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) and reports "no deltas" for the 13 remaining placeholder changes. Overall run status is failure until those 13 are populated; do not report the global command as passing.
+`npm run validate:specs` passes strictly for the nine populated changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) and reports "no deltas" for the 8 remaining placeholder changes. Overall run status is failure until those 8 are populated; do not report the global command as passing.
 
 Native smoke instructions, including optional Windows WebView2 DOM assertions, are in [tests/native/README.md](tests/native/README.md).
 
@@ -111,12 +111,12 @@ Native smoke instructions, including optional Windows WebView2 DOM assertions, a
 - **Blank window does not open on Windows**: verify the WebView2 Runtime is installed. Runtime and navigation errors are failures, not intentional blankness.
 - **Linux build complains about webkit or gtk headers**: install the WebKitGTK 4.1 and related Tauri prerequisites for that distribution, then rerun `cargo check` and `npm run tauri dev`.
 - **`npm ci` fails**: confirm Node.js is within the supported range (`>=22.20.0`, tested `24.19.0`) and that `package-lock.json` is present and unmodified.
-- **OpenSpec validation fails**: expect "no deltas" only for the 13 still-placeholder changes. Failures for the four populated changes are real blockers and must not be suppressed.
+- **OpenSpec validation fails**: expect "no deltas" only for the 8 still-placeholder changes. Failures for the nine populated changes are real blockers and must not be suppressed.
 - **A blank window appears unexpectedly blank during development**: intentional B0 blankness contains one mounted `main[data-testid="cheapapp-blank-root"]` with zero children and no console errors. A blank screen caused by a panic, failed navigation, or JavaScript exception is a failure.
 
 ## Planned product features (not implemented)
 
-The public MVP is planned as 16 proposed capability changes. Three M1a requirements (`add-profiles`, `add-profile-storage`, `add-backups`) are now authored as proposed changes; nothing in this table is implemented:
+The public MVP is planned as 16 proposed M1 capability changes. Eight M1 capability changes (`add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) plus the B0 shell change are authored as proposed changes; nothing in this table is implemented:
 
 | Milestone | Capabilities |
 |---|---|
@@ -150,7 +150,7 @@ openspec/
   CheapApp-Phase-1-Review.md  Phase 1 review and Phase 2 handoff
   project/                 Product, stack, architecture, security, design, roadmap, traceability
   memory/                  Handoff index, decisions, lessons, known issues, conventions
-  changes/                 bootstrap-desktop-shell + 16 add-* changes (4 populated, 13 placeholders)
+  changes/                 bootstrap-desktop-shell + 16 add-* changes (9 populated, 8 placeholders)
   specs/                   Verified baseline specs only (currently empty)
   changes/archive/         Completed and synchronized changes only (currently empty)
 src/                       React and strict TypeScript B0 frontend

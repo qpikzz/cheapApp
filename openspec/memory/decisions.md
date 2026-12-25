@@ -133,3 +133,15 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 - **Affected specs**: `desktop-shell` (`bootstrap-desktop-shell`), with cross-platform profile portability covered by `profiles`/`profile-storage`
 - **Related scenarios**: B01–B05, A15
 - **Supersession**: None
+
+## DEC-012 — Currency precision and rounding use `currency-policy-v1` exact arithmetic
+
+- **Status**: Accepted as engineering default (revisable through review; not an owner decision)
+- **Origin**: Master specification section 7.08 exact money requirements and engineering default recorded in `add-currencies` design
+- **Context**: Conversions such as `A × S / T` across currencies with different minor-unit counts must stay exact at intermediate steps and must not inherit binary floating-point drift or repeatedly round displayed values.
+- **Choice**: Define policy version `currency-policy-v1`: JPY-like zero-minor-digit currencies use 0 minor digits, and all other supported fiat currencies use 2. Preserve source rate precision. Use exact/rational or checked decimal arithmetic with at least 12 fractional intermediate digits, round the final target amount once using half away from zero, and store the policy version with converted facts. Binary floating-point is prohibited for authoritative money.
+- **Rationale**: Makes cross-currency calculations deterministic and auditable while keeping the rounding policy explicitly versioned and revisable.
+- **Consequences**: Final rounded results depend on the recorded policy version; policy changes do not rewrite frozen facts. Boundary scenarios cover half-unit rounding, JPY minor digits, and policy-version stability.
+- **Affected specs**: `currencies` (`add-currencies`), `statement`, `accounts`, `holdings`, `planning`
+- **Related scenarios**: A11, A12
+- **Supersession**: None

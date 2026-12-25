@@ -49,7 +49,7 @@ The specification is validated, but B01–B04 remain unverified evidence obligat
 
 ## Git and review state
 
-Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; no staging, committing, pushing, archiving, or M1 implementation was performed. Stop for human review before any Git action.
+Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; no staging, committing, pushing, archiving, or M1 implementation was performed. Stop for human review before any Git action. Current Phase 3 state: `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked (see `openspec/memory/index.md`).
 
 ## Final verification update (2026-12-25T10:08:41+05:00)
 
@@ -58,4 +58,11 @@ Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; no stagi
 - Reran `npm run build` — passed (strict typecheck + Vite production build; 16 modules transformed).
 - Rechecked `npm run typecheck`, `npm run lint`, and `npm test` (2 files, 28 tests) — all passed.
 - Rust checks: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings` passed; `cargo test` discovered zero tests (expected at B0), reported honestly.
-- Native dev/built smoke and real offline launch remain NOT RUN; no human has observed a native window in this record.
+- Native dev/built smoke and real offline launch remain NOT RUN as of this 10:08 verification point; no human had yet recorded a native window observation in this section. The later owner-reported manual observation is recorded below.
+
+## Review and owner-reported manual observation (2026-12-25, Phase 3)
+
+- Phase 2 documentation passed independent human review for committed snapshot `ce53043`. That review is documentation-review evidence only; it is not an implementation, native verification, or authorization for a new Git action.
+- The project owner reported manually launching CheapApp on Windows and observing the expected blank window on 2026-12-25.
+- This is **owner-reported manual observation only**. It is not an automated harness run, built-binary smoke, offline-network verification, resize/minimize/restore/close verification, DOM-mount re-inspection, or Linux evidence.
+- Automated Windows native dev/built smoke, real offline launch observation, resize/close checks, Arch Linux, and Ubuntu checks remain NOT RUN in the repository evidence record. Preserve GAP-001, GAP-003, GAP-005, and the per-target verification requirements.

@@ -45,7 +45,7 @@ Safe pruning depends on reliable ownership proof for automatic backups, and exac
 
 ## Git and review state
 
-Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action.
+Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action. Current Phase 3 state: `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked (see `openspec/memory/index.md`).
 
 ## Final verification update (2026-12-25T10:08:41+05:00)
 
@@ -53,3 +53,10 @@ Branch `main`, base commit `5e0b165`. All edits are unstaged/untracked; nothing 
 - Reran global `npm run validate:specs` — this change passed; overall 4 passed, 13 failed only for untouched placeholder changes with "no deltas".
 - Rechecked `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` — all passed.
 - Native GUI/offline checks and all backup implementation tests remain NOT RUN; no product code was added.
+
+## Review and implementation-review items (2026-12-25, Phase 3)
+
+- Phase 2 documentation passed independent human review for committed snapshot `ce53043`. That review covers the documented specification/design only; it does not verify backup implementation, retention behavior, or authorize a new Git action.
+- Backup ownership verification remains an implementation review item for M1a: prove which files/directories are owned by this profile's automatic backup process before creating, replacing, or pruning anything.
+- Safe retention behavior remains an implementation review item for M1a: verify new-copy verification before pruning, three-calendar-month automatic retention, preservation of older copies on failure, manual/unrelated-file preservation, disabled/missing-folder behavior, and restore verification before replacing a current profile.
+- No backup implementation or executed backup tests exist in this record; all planned task checkboxes remain unchecked.

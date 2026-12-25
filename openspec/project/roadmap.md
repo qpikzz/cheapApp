@@ -2,23 +2,23 @@
 
 This roadmap follows the master specification delivery sequence and separates actual repository status from planned work. Internal sequencing never shrinks the public MVP.
 
-## 1. Current repository status (verified in Phase 1 and Phase 2 authoring)
+## 1. Current repository status (verified in Phase 1–3 authoring)
 
 | Area | Status | Evidence / limitation |
 |---|---|---|
 | B0 blank desktop shell | **Implemented** | Tauri 2 + React shell; typecheck, test, build, cargo fmt/check/clippy verified on the available host |
-| Native desktop smoke (B01–B04) | **Pending** | Hardened harness and documented procedure exist; native run not executed, per-target evidence required |
+| Native desktop smoke (B01–B04) | **Pending** | Hardened harness and documented procedure exist; automated native runs not executed. Owner reported manually launching on Windows and observing the expected blank window; this is owner-reported manual evidence only, not automated/built/offline/resize/close/Linux verification |
 | B0 tooling and tests | **Implemented** | Root npm scripts, strict TypeScript, Vite/Vitest config, 6 blank-root tests plus 22 native-smoke helper fixtures |
 | B0 lint | **Implemented and fixed** | `tests/native-smoke.mjs` Node globals fixed in `eslint.config.js`; lint rerun passes |
 | Project foundation docs | **Implemented (Phase 1)** | `README.md`, `CHANGELOG.md`, 7 documents in `openspec/project/` |
-| Memory reconciliation | **Implemented** | Links, Q20, attribution, contrast, security rules, and actual completion claims reconciled |
-| OpenSpec change specifications | **Partial** | 4 changes populated with 20 artifacts and strict-validated; 13 remaining changes are placeholders and fail validation with "no deltas" |
-| B01–B05 scenario specs | **Specified; native evidence pending** | `specs/desktop-shell/spec.md` and progress log exist; B05 test passes; B01–B04 native evidence pending |
-| M1a–M1e product features | **Not started** | No M1 code or feature dependencies; three M1a delta specs authored, no tests executed |
+| Memory reconciliation | **Implemented** | Links, Q20, attribution, contrast, security rules, actual completion claims, and Phase 3 counts reconciled |
+| OpenSpec change specifications | **Partial** | 9 changes populated with 45 artifacts and strict-validated; 8 remaining changes are placeholders and fail validation with "no deltas" |
+| B01–B05 scenario specs | **Specified; native automated evidence pending** | `specs/desktop-shell/spec.md` and progress log exist; B05 test passes; owner-reported manual Windows observation recorded; automated B01–B04 native evidence pending |
+| M1a–M1e product features | **Not started** | No M1 code or feature dependencies; 8 M1 delta specs authored across M1a/M1b/M1d, no tests executed |
 | Native Linux verification | **Blocked / pending host** | Windows host available; Arch Linux and Ubuntu hosts not available |
-| Git publication | **Not authorized** | Branch `main` at `5e0b165` tracking `origin/main`; all edits unstaged, nothing staged, committed, or pushed in this work |
+| Git publication | **Not authorized** | Branch `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked, nothing staged, committed, or pushed in this work |
 
-Phase 2 specification authoring is complete for the four assigned changes. Later remediation phases for the 13 remaining changes and all M1 implementation are not started.
+Phase 3 financial-core specification authoring is complete for `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings`; Phase 2 human review and the owner-reported manual Windows observation are recorded in the change progress logs. Later phases for the 8 remaining placeholder changes and all M1 implementation are not started.
 
 ## 2. Milestone dependencies
 
@@ -59,7 +59,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 - No template demo content, no feature UI, no profile creation, no remote assets, no live provider requests.
 - Documentation, memory, and change specs are substantive and validated; placeholders are not reported complete.
 
-**Current gaps**: B0 scenario spec and progress log now exist and strict validation passes for `bootstrap-desktop-shell`, but B0 native evidence is not yet recorded; 13 M1 change spec sets remain placeholders; Linux native checks and human review are pending.
+**Current gaps**: B0 scenario spec and progress log exist and strict validation passes for `bootstrap-desktop-shell`; the owner-reported manual Windows blank-window observation is recorded, but automated native/built/offline/resize/close evidence is not. 8 M1 change spec sets remain placeholders; Linux native checks are pending.
 
 ## 4. M1a — Foundation and safe profiles
 
@@ -94,7 +94,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 - Accounts: five types, one native currency per monetary account, credit-only negative balance, actual credit debt subtracted once, unused credit limits excluded, dated manual observations (one per day, replacement supersedes, no synthetic days, latest on/before date), holdings quantities, charts and baseline rules.
 - Currencies: RUB, USD, EUR, JPY, CNY, GBP, TRY, KZT, BYN, AED; immutable base, reversible display, native currency; Bank of Russia dated rates with manual override; `A × S / T`; offline cached rate age and manual entry; pending/incomplete results; no re-conversion of rounded display values.
 
-**Required coverage**: A01–A04, A11–A14 plus identical month names across years, refund totals, edit/delete/undo under active filters, provider outage, zero holdings, fractional quantities, missing rates.
+**Specification status**: `add-categories`, `add-statement`, `add-accounts`, and `add-currencies` are authored and strict-validated (no code or executed tests); `add-personalization` remains a placeholder. **Required coverage**: A01–A04, A11–A14 plus identical month names across years, refund totals, edit/delete/undo under active filters, provider outage, zero holdings, fractional quantities, missing rates.
 
 **Open decisions**: OQ-012 edit/undo limits.
 
@@ -128,7 +128,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 - Dashboard: fixed layout leading with capital, period change, current-month spending, planning status, attention items and overrun warnings only here; rates/IMOEX/currencies/metals; distinct equity/crypto heatmaps; labels for value/period/source/freshness; keyboard alternatives to color/hover; unavailable feeds degrade explicitly.
 - Data exchange: strict prepared XLSX/CSV import (Q13) with template/sample/required columns/encoding/separator/date/decimal/currency/account conventions; preview errors/duplicates; cancellation; no silent partial import; re-import no silent doubling; XLSX export (Q14) with defined sheets, plaintext warning, secrets excluded, formula/macro/link safety, Unicode/malformed/oversize tests.
 
-**Required coverage**: A20, A21 plus fractional quantities, manual prices, zero holdings, unknown instruments, provider outages, malformed import, cancellation, formula-like comments.
+**Specification status**: `add-holdings` is authored and strict-validated (no code or executed tests); `add-market-data`, `add-dashboard`, and `add-data-exchange` remain placeholders. **Required coverage**: A20, A21 plus fractional quantities, manual prices, zero holdings, unknown instruments, provider outages, malformed import, cancellation, formula-like comments.
 
 **Open decisions**: OQ-009, OQ-010, OQ-011, and shared chart/dashboard accessibility decisions.
 

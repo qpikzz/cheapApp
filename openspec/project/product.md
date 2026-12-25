@@ -1,6 +1,6 @@
 # CheapApp product specification
 
-This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. Four M1a/B0 changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`) are specified and strict-validated; the other 13 proposed changes remain placeholders. Status: **Phase 1 documentation complete; four Phase 2 specifications authored; implementation is not complete.**
+This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. Nine changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) are specified and strict-validated; the other 8 proposed changes remain placeholders. Status: **Phases 1–3 documentation complete; nine specifications authored; implementation is not complete.**
 
 ## 1. Product identity
 
@@ -13,7 +13,7 @@ Two deliverables exist in this repository:
 | B0 bootstrap | One native window with an intentionally blank client area, build tooling, checks, tests, agent workflow, and project documentation | Actual setup, exact versions, verification evidence, and limitations |
 | M1 product | No user-facing features | All future MVP capabilities, including edge cases, interfaces, acceptance examples, and dependencies |
 
-**B0 status**: the blank shell, local tooling, and Phase 1 foundation documents exist. Complete change artifacts now exist for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups`; the remaining 13 proposed change directories are placeholders. No M1 feature is implemented, and native smoke evidence remains pending.
+**B0 status**: the blank shell, local tooling, and Phase 1 foundation documents exist. Complete change artifacts now exist for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (45 required artifacts); the remaining 8 proposed change directories are placeholders. No M1 feature is implemented. The project owner reported manually launching on Windows and observing the expected blank window; automated native/built/offline/resize/close/Linux evidence remains pending.
 
 ## 2. User problem and legacy workflow
 
@@ -165,18 +165,18 @@ MVP uses a fixed desktop layout with six destinations:
 
 The sidebar and navigation layout remain fixed across profiles. At B0 none of these screens is implemented.
 
-## 8. MVP capability catalog (all planned; four specifications authored, implementation pending)
+## 8. MVP capability catalog (all planned; nine specifications authored, implementation pending)
 
 | # | Capability slug | Summary | Proposed change | Spec file status |
 |---|---|---|---|---|
 | 7.01 | `profiles` | Independent portable profiles, create/select/open/switch/manual exit, UUID, birth date, base currency, isolated settings, clear UI state on switch | `add-profiles` | Authored and strict-validated; implementation pending |
 | 7.02 | `profile-storage` | Versioned encrypted profile encoding, open/save, password change, safe replacement, migration, damaged/unsupported rejection, interruption and concurrent-writer behavior | `add-profile-storage` | Authored and strict-validated; implementation pending |
 | 7.03 | `backups` | Optional monthly encrypted backups, last three calendar months, verify before prune, no manual copy deletion, restore safety, storage failure reporting | `add-backups` | Authored and strict-validated; implementation pending |
-| 7.04 | `categories` | 3–4 editable parent categories with 3–4 children each, archive referenced items, preserve history, rename keeps ID, duplicate labels under different parents allowed | `add-categories` | Pending |
-| 7.05 | `statement` | Dense keyboard table, required/optional fields, dependent suggestions, search/filter/sort/undo, no transfers/recurring/drafts/splits/refunds as separate income | `add-statement` | Pending |
-| 7.06 | `accounts` | Five account types, native currency, credit-only negative balance, dated observations, one per day, derivation rules, charts and percentage baselines | `add-accounts` | Pending |
-| 7.07 | `holdings` | Brokerage/crypto dated quantities, instruments/quotes, custom assets/manual prices, unit normalization, bonds/bond conventions open, no trade ledger/tax/realized return | `add-holdings` | Pending |
-| 7.08 | `currencies` | Supported currencies, base/display/native separation, Bank of Russia rates, manual override, conversion formula, offline cached rates, pending/incomplete results, revaluation rules | `add-currencies` | Pending |
+| 7.04 | `categories` | 3–4 editable parent categories with 3–4 children each, archive referenced items, preserve history, rename keeps ID, duplicate labels under different parents allowed | `add-categories` | Authored and strict-validated; implementation pending |
+| 7.05 | `statement` | Dense keyboard table, required/optional fields, dependent suggestions, search/filter/sort/undo, no transfers/recurring/drafts/splits/refunds as separate income | `add-statement` | Authored and strict-validated; implementation pending |
+| 7.06 | `accounts` | Five account types, native currency, credit-only negative balance, dated observations, one per day, derivation rules, charts and percentage baselines | `add-accounts` | Authored and strict-validated; implementation pending |
+| 7.07 | `holdings` | Brokerage/crypto dated quantities, instruments/quotes, custom assets/manual prices, unit normalization, bonds/bond conventions open, no trade ledger/tax/realized return | `add-holdings` | Authored and strict-validated; implementation pending |
+| 7.08 | `currencies` | Supported currencies, base/display/native separation, Bank of Russia rates, manual override, conversion formula, offline cached rates, pending/incomplete results, revaluation rules | `add-currencies` | Authored and strict-validated; implementation pending |
 | 7.09 | `planning` | Monthly navigation, blank/copy plan/actuals, independent snapshots, parent/child allocation, over-allocation callout, automatic closure, edit warnings, overrun alerts only on Home | `add-planning` | Pending |
 | 7.10 | `budget-summary` | Actual/planned delta, editable shares summing to 100%, suggested top-ups only, reserve selection, primary/secondary coverage, zero denominator and incomplete results | `add-budget-summary` | Pending |
 | 7.11 | `market-data` | Optional client-initiated providers (Bank of Russia, MOEX ISS, CoinPaprika), legal/coverage review, no holdings transmission, local cache, rate limits/timeouts/backoff, crypto roster discrepancy kept visible | `add-market-data` | Pending |
@@ -186,7 +186,7 @@ The sidebar and navigation layout remain fixed across profiles. At B0 none of th
 | 7.15 | `ai-assistant` | M1 local/optional external provider with user key, granular permissions enforced in code, untrusted output/imported text, previewed edits with explicit confirmation and revalidation, chat retention/key storage open | `add-ai-assistant` | Pending |
 | 7.16 | `support` | Optional voluntary contributions in M1, themed non-blocking Home placement and conditional Planning footer, no paid gates/unsolicited messages, user-disabled reminders, payment destination open | `add-support` | Pending |
 
-Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. The artifacts for `add-profiles`, `add-profile-storage`, and `add-backups` are populated; the other 13 M1 capabilities remain placeholders pending later phases.
+Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. The artifacts for `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-holdings`, and `add-currencies` are populated (with B0, nine changes and 45 artifacts); the other 8 M1 capabilities remain placeholders pending later phases.
 
 ## 9. Binding owner decisions (Q01–Q20)
 
@@ -228,6 +228,7 @@ These defaults are proposed for now and remain reversible through review:
 - Bond support: specify nominal value, accrued interest, and percent-of-face pricing convention before supporting bond calculations.
 - Data exchange v1 columns: `type,date,category,subcategory,amount,currency,account,comment` with optional fields and defaults consistent with Statement.
 - Deterministic allocation: floor unrounded positive shares to minor units and distribute leftover units by largest fractional remainder with a stable ID tie break; verify the displayed total equals the distributable amount.
+- Currency precision/rounding default (`currency-policy-v1`, DEC-012): JPY-like zero-minor-digit currencies use 0 minor digits; other supported fiat uses 2; preserve source rate precision and use exact/rational or checked decimal arithmetic with at least 12 fractional intermediate digits; round final target amounts once, half away from zero; store the policy version with converted facts; never use binary floating point.
 - Development-only app identifier: `dev.cheapapp.desktop`; version `0.1.0`.
 
 ## 11. Open questions
