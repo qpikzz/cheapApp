@@ -1,0 +1,33 @@
+schema: spec-driven
+
+context: |
+  Language: English only for all authored repository instructions, specifications,
+  requirements, scenarios, design notes, tasks, configuration prose, memory,
+  and tests. Preserve standard identifiers and machine-generated formats.
+  CheapApp is a local-first personal budgeting desktop application.
+  B0 bootstrap intentionally implements only a native blank desktop shell and
+  supporting tooling, tests, documentation, and proposed specifications.
+  M1 product capabilities are proposed changes and must not be implemented at B0.
+  Owner decisions Q01-Q20 are binding. Engineering defaults must be labeled as
+  such and never attributed to the owner. Open items must be documented rather
+  than silently resolved. Never store real financial data, secrets, or local
+  absolute paths in tracked material.
+
+rules:
+  proposal:
+    - State the user problem, scope, non-goals, dependencies, and impact.
+    - Name each capability with a stable kebab-case slug matching its spec path.
+    - Mark M1 product proposals as proposed and do not claim implementation.
+  specs:
+    - Start new capability deltas with a Purpose of at least 50 characters.
+    - Use SHALL or MUST for normative behavior and keep each requirement under 500 characters.
+    - Use exactly four hashtags for Scenario headings and include WHEN/GIVEN and THEN steps.
+    - Put calculations in their owning capability and link consumers instead of duplicating them.
+    - Include normal, failure, and boundary scenarios where relevant.
+  design:
+    - Explain approach, alternatives, ownership boundaries, error paths, migration, and tests.
+    - Label engineering defaults and keep unresolved product policy as Open with impact and next step.
+  tasks:
+    - Use numbered checkbox tasks grouped by user-visible outcome.
+    - State how each task is verified and keep tests and documentation with the work they cover.
+    - Leave M1 implementation tasks unchecked; B0 tasks may be checked only with recorded evidence.

@@ -1,0 +1,162 @@
+# CheapApp
+
+CheapApp is a local-first personal budgeting desktop application. The name plays on the cost of a tool meant to help people save. It is designed for people who currently close their month in a spreadsheet and want quick entry, automated formulas, guided month setup, and an attractive desktop experience while keeping financial records under their own control.
+
+## Current status
+
+The repository is at **B0 bootstrap plus Phase 1 documentation**:
+
+- **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass; native launch, resize, and built-binary smoke checks are not yet recorded per target.
+- **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
+- **Not yet populated**: the 17 OpenSpec change specifications (`bootstrap-desktop-shell` and 16 proposed `add-*` changes) still contain only placeholder metadata and README files. Their `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/.../spec.md` files are pending later remediation phases.
+- **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
+
+See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and [openspec/project/traceability.md](openspec/project/traceability.md) for the capability, owner-decision, and acceptance-scenario inventory.
+
+## Supported targets versus tested hosts
+
+| Target | Status | Notes |
+|---|---|---|
+| Windows (MSVC + WebView2) | Targeted; B0 frontend and compile checks ran on a Windows host | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Native launch/built-binary smoke is pending and must be recorded; Linux native smoke is pending. |
+| Arch Linux (WebKitGTK 4.1) | Targeted, not run | Package names differ by distribution; verify the official Tauri 2 prerequisites before installing anything. |
+| Ubuntu (WebKitGTK 4.1) | Targeted, not run | Same prerequisite check as Arch Linux. |
+
+The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). Native launch, resize, and built-binary checks have not yet been recorded per target in this Phase 1 work and must be run separately on each host because a DOM test does not prove native window behavior.
+
+## Prerequisites
+
+Recorded tested toolchain on the B0 Windows host:
+
+- Node.js `24.19.0` (project engine minimum is `>=22.20.0`)
+- npm `11.17.0`
+- Rust stable `1.97.1` with Cargo `1.97.1`
+- Tauri CLI `2.13.1` installed locally as a project dev dependency
+- OpenSpec CLI `2.4.2` installed locally as a project dev dependency
+
+Platform prerequisites:
+
+- **Windows**: Microsoft Visual C++ Build Tools/MSVC toolchain and the WebView2 Runtime. Verify current official instructions at <https://v2.tauri.app/start/prerequisites/>.
+- **Arch Linux and Ubuntu**: WebKitGTK 4.1 development stack and required build tools. Do not assume package names are identical across distributions; check the official Tauri 2 prerequisites for each target.
+
+The application uses the native system webview; no global npm packages, elevated permissions, or system package changes are made by this repository's setup commands.
+
+## Clean setup
+
+From the repository root, with the prerequisites installed:
+
+```sh
+npm ci
+```
+
+`npm ci` installs the exact frontend dependency tree from `package-lock.json`. Rust dependencies are pinned by `src-tauri/Cargo.lock` and are fetched by the first Cargo/Tauri command. Do not use `npm install` for a clean verification run because it can update the lockfile.
+
+## Run the desktop shell
+
+One-command desktop launch after setup:
+
+```sh
+npm run tauri dev
+```
+
+This starts the local Vite development server on `127.0.0.1:1420` with a strict port and launches the Tauri desktop window. Close the window to exit normally. The development server is local tooling only; the built binary does not require it.
+
+## Build
+
+Build the desktop binary without installing an OS bundle:
+
+```sh
+npm run tauri build -- --no-bundle
+```
+
+The frontend production build runs automatically through Tauri's `beforeBuildCommand`. Built binaries are written under:
+
+- Windows: `src-tauri/target/release/cheapapp.exe` (debug: `src-tauri/target/debug/cheapapp.exe`)
+- Linux: `src-tauri/target/release/cheapapp` (debug: `src-tauri/target/debug/cheapapp`)
+
+Frontend-only build:
+
+```sh
+npm run build
+```
+
+## Checks
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server only |
+| `npm run build` | Strict TypeScript checks plus production frontend build |
+| `npm run typecheck` | Strict TypeScript checks for app and tooling configs |
+| `npm test` | One-shot Vitest blank-root regression tests |
+| `npm run lint` | ESLint across repository scripts and source |
+| `npm run tauri -- --version` | Confirm the project-local Tauri CLI |
+| `npm run validate:specs` | Strict OpenSpec validation of all changes |
+
+Rust checks against the Tauri crate:
+
+```sh
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo check --manifest-path src-tauri/Cargo.toml
+cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+`npm run validate:specs` will keep reporting failures for each change while the change specifications remain placeholder files. That failure is expected until the specification phases populate real delta specs; it must not be reported as passing.
+
+Native smoke instructions, including optional Windows WebView2 DOM assertions, are in [tests/native/README.md](tests/native/README.md).
+
+## Troubleshooting
+
+- **Port 1420 already in use**: Vite uses strict port `1420`. Stop the process already bound to `127.0.0.1:1420`, then rerun `npm run tauri dev`.
+- **Windows build cannot find linker or Windows SDK**: install the Visual Studio C++ Build Tools with the MSVC toolchain and confirm `rustc` targets the matching MSVC host toolchain.
+- **Blank window does not open on Windows**: verify the WebView2 Runtime is installed. Runtime and navigation errors are failures, not intentional blankness.
+- **Linux build complains about webkit or gtk headers**: install the WebKitGTK 4.1 and related Tauri prerequisites for that distribution, then rerun `cargo check` and `npm run tauri dev`.
+- **`npm ci` fails**: confirm Node.js is within the supported range (`>=22.20.0`, tested `24.19.0`) and that `package-lock.json` is present and unmodified.
+- **OpenSpec validation fails**: check whether the failure is the expected placeholder-change error. After change specs are populated in a later phase, rerun `npm run validate:specs` and treat any failure as a real blocker.
+- **A blank window appears unexpectedly blank during development**: intentional B0 blankness contains one mounted `main[data-testid="cheapapp-blank-root"]` with zero children and no console errors. A blank screen caused by a panic, failed navigation, or JavaScript exception is a failure.
+
+## Planned product features (not implemented)
+
+The public MVP is specified as 16 proposed capability changes. All are planned only at this stage:
+
+| Milestone | Capabilities |
+|---|---|
+| M1a foundation | Profiles, profile storage, encrypted backups, personalization/settings foundation |
+| M1b core ledger | Categories, keyboard statement, accounts, currencies |
+| M1c planning | Monthly planning, budget summary and reserve coverage |
+| M1d valuation and exchange | Holdings, market data, dashboard, XLSX/CSV data exchange |
+| M1e release | Complete five-theme coverage, AI assistant, voluntary support |
+
+See [openspec/project/product.md](openspec/project/product.md) for boundaries, vocabulary, workflows, and screen map; [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and readiness criteria; and [openspec/project/architecture.md](openspec/project/architecture.md) for the planned modular monolith.
+
+## Privacy boundaries
+
+- CheapApp is local-first. No mandatory server, hosted user account, telemetry, cloud sync, local HTTP backend, or central API key is required.
+- The B0 blank shell does not create a user profile, does not make provider requests, and does not transmit financial data.
+- The planned profile is one portable encrypted file. Secrets and plaintext keys must never be stored in Git, fixtures, memory, logs, or prompts.
+- Network services are optional and client-initiated. Market-data providers must never receive account quantities, balances, statement rows, filenames, or credentials.
+- AI is optional and permissioned per field or group; its integration belongs to M1 and requires explicit user confirmation before applying any proposed mutation.
+- Exported XLSX files are outside encrypted profile protection and must be labeled as plaintext.
+
+## Repository map
+
+```text
+AGENTS.md                  Short agent entry point
+README.md                  This overview and setup guide
+CHANGELOG.md               Unreleased actual changes only
+CheapApp-Master-Spec.md    Supplied master specification
+openspec/
+  RULES.md                 Authoritative standing agent rules
+  config.yaml              OpenSpec schema, context, and artifact rules
+  project/                 Product, stack, architecture, security, design, roadmap, traceability
+  memory/                   Handoff index, decisions, lessons, known issues, conventions
+  changes/                 bootstrap-desktop-shell + 16 proposed add-* changes (specs pending)
+  specs/                   Verified baseline specs only (currently empty)
+openspec/changes/archive/  Completed and synchronized changes only
+src/                       React and strict TypeScript B0 frontend
+src-tauri/                 Tauri 2 Rust shell and configuration
+tests/                     Vitest blank-root tests and native smoke procedures
+```
+
+## Contribution entry point
+
+Read [AGENTS.md](AGENTS.md) first, then [openspec/RULES.md](openspec/RULES.md) and [openspec/memory/index.md](openspec/memory/index.md). All authored repository documentation is English only. Do not implement M1 features during B0. Any commit, push, publication, or Git index change requires explicit human authorization for that specific action after the required review package is presented. Do not report an artifact as complete without verifying its existence and substantive content.
