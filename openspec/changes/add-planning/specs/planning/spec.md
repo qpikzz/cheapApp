@@ -289,3 +289,17 @@ Planning SHALL compute overrun status for Home from set plan targets and complet
 
 - **WHEN** spending against a category includes a valid pending-conversion actual
 - **THEN** Planning reports incomplete actual status and does not expose a definitive overrun for Home until the conversion resolves
+
+### Requirement: Local month closure and rollback protection
+
+Month closure SHALL follow local calendar-month boundaries from the current OS timezone, preserving `YYYY-MM` keys and stored dates. A backwards system-clock movement MUST NOT silently reopen a closed month or create a new automatic plan snapshot; closed-month intentional edits MUST remain gated by warnings and confirmation.
+
+#### Scenario: Month boundary uses local OS timezone
+
+- **WHEN** the local OS timezone reaches the first day of a new month
+- **THEN** Planning closes the prior local month without shifting stored dates or mutating Statement rows or account observations
+
+#### Scenario: Clock rollback does not reopen a closed month
+
+- **WHEN** the system clock moves backward after a month has closed
+- **THEN** Planning keeps the closed status, reports the clock anomaly, creates no automatic snapshot, and still requires warning and confirmation for intentional edits

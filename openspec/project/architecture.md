@@ -1,6 +1,6 @@
 # CheapApp architecture
 
-This document describes the B0 implemented shell and the documented later product architecture. It records module boundaries, ownership, data flow, operations versus snapshots, the portable profile format direction, calculations, failure paths, and migration paths. M1 modules are planned only; no M1 code exists in the repository. Phase 5 reconciled all 17 populated change specifications to the R5.1 shell, localization, Dashboard/Share/Support, AI, and Market Data ownership contracts without implementing any M1 module.
+This document describes the B0 implemented shell, the implemented M1a.1 pure Rust domain/filesystem foundation, and the documented later product architecture. It records module boundaries, ownership, data flow, operations versus snapshots, the portable profile format direction, calculations, failure paths, and migration paths. M1a.1 implements only pure primitives under `src-tauri/src/{domain,filesystem,platform}`; no Tauri commands, UI, profile storage, or feature adapters exist. Reconciliations covered all 18 populated change specifications (90 required artifacts, 196 requirements, 460 scenarios) including the R5.1 shell, localization, Dashboard/Share/Support, AI, and Market Data ownership contracts.
 
 ## 1. Architectural style
 
@@ -15,13 +15,15 @@ CheapApp is documented as a local-first modular monolith:
 
 Dependency direction points toward domain contracts. UI state must never hold decrypted keys or authoritative financial data operations. Every mutation, including an accepted AI proposal, passes through the same validation and persistence path as direct user entry.
 
-### B0 implemented boundary
+### B0 implemented boundary plus M1a.1 foundation
 
-At B0 only the shell exists:
+The shell remains the only UI boundary:
 
 - React renders `<main class="blank-root" data-testid="cheapapp-blank-root" />` with no visible content.
-- Tauri opens one native window titled `CheapApp`; `lib.rs` and `main.rs` only run `tauri::Builder::default()`.
-- No domain modules, commands, adapters, storage, providers, or feature UI exist. Do not create empty abstractions or placeholder modules at B0.
+- Tauri opens one native window titled `CheapApp`; `lib.rs` adds module exports for `domain`, `filesystem`, and `platform` while `run()` and `main.rs` remain unchanged.
+- M1a.1 under `src-tauri/src/domain/` implements fixed-scale exact `Decimal` (`i128`, 18 fractional digits), supported currency codes/registry (`currency-policy-v1`), currency-aware `Money`, Gregorian dates/year-months, UTC/local-time conversion helpers, clock/local-time providers with rollback detection, and typed UUID v4 IDs.
+- M1a.1 under `src-tauri/src/filesystem/` and `platform/time.rs` implements Windows `%APPDATA%/CheapApp/` and Linux XDG user-data resolution, safe `profiles/`, `locales/`, `themes/`, `backups/`, and `config.json` layout initialization, resource/path validation with traversal rejection, external portable profile path acceptance, and OS clock/time adapters. Tests use injected/temp paths.
+- No Tauri commands, frontend behavior, profile encryption/storage, backups, theme/locale loading, providers, or feature UI exist. Closed-month/backup consumers must wire the foundation primitives when those capabilities are implemented.
 
 ## 2. System diagram
 
@@ -300,7 +302,7 @@ Consumers link to the owning capability instead of duplicating formulas.
 ## 10. Testing strategy
 
 - **B0 actual**: Vitest/jsdom blank-root tests (6 tests) verify one empty mounted `main[data-testid="cheapapp-blank-root"]`, no starter content/controls/media/text, missing-mount detection, visible-child detection, visible-text detection, and loud failure when `#root` is missing. Native smoke procedure and helper fixtures exist under `tests/`; Windows built-mode and dev-mode automated smoke passed on 2026-12-26 with zero console errors (built with Vite stopped and network available; dev with process/port cleanup and isolated state unchanged). Real offline launch, human visual review, and Linux hosts remain pending.
-- **Planned capability tests** are specified in each change's `tasks.md` and delta spec scenarios. All 17 changes (85 required artifacts, 182 requirements, 433 scenarios) have authored specs with named scenarios; implementation tasks and all M1 tests remain planned, with no M1 tests executed. The existing 36 automated tests (6 blank-root tests plus 30 native-smoke helper fixtures) and native smoke procedure are not substitute evidence for M1 behavior. See [traceability.md](traceability.md).
+- **Capability tests** are specified in each change's `tasks.md` and delta spec scenarios. All 18 changes (90 required artifacts, 196 requirements, 460 scenarios) have authored specs with named scenarios; M1a.1 foundation unit tests (39) are executed, while all product capability implementation tasks and product scenarios remain planned/unexecuted. The existing 36 automated frontend tests (6 blank-root tests plus 30 native-smoke helper fixtures) and native smoke procedure are not substitute evidence for product behavior. See [traceability.md](traceability.md).
 - Test placement: frontend unit tests under `tests/unit/`; native smoke instructions/scripts under `tests/native/`.
 - Tests must be non-vacuous, use synthetic data only, cover normal/failure/boundary paths, and distinguish planned scenarios from executed evidence.
 - State actual OS coverage; DOM tests do not prove native behavior.

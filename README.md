@@ -4,12 +4,13 @@ CheapApp is a local-first personal budgeting desktop application. The name plays
 
 ## Current status
 
-The repository is at **B0 bootstrap plus Phase 1 documentation, Phase 2–5 specification authoring, Phase 6 B0 native-harness repair, and Phase 7 favicon metadata fix**:
+The repository is at **B0 blank desktop shell plus the implemented M1a.1 Rust domain/filesystem foundation and reconciled specifications**:
 
 - **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area and the approved local `CheapApp-Pocket.svg` as its document favicon. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite (6 tests), and includes a repeatable native smoke procedure with 30 synthetic helper fixtures. Frontend/unit/compile checks pass. On 2026-12-26 the Windows harness passed both built-mode and dev-mode automated smoke: owned window selection, DOM mount, resize/minimize/restore, handle-guarded close, normal built exit 0, dev process/port cleanup, isolated state unchanged, and zero console errors. Real offline launch, human visual review, and Linux checks remain unrecorded. The project owner's reported manual Windows blank-window observation is separate.
 - **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
-- **Populated in Phases 2–5**: complete change artifacts and strict-validated delta specs for all 17 changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` (85 required artifacts, 182 requirements, 433 scenarios); no placeholder change remains.
-- **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
+- **Populated and strict-validated**: complete change artifacts and delta specs for all 18 changes: `bootstrap-desktop-shell`, `add-domain-foundation`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` (90 required artifacts, 196 requirements, 460 scenarios); no placeholder change remains.
+- **Implemented and tested in M1a.1**: pure Rust domain and filesystem foundation under `src-tauri/src/{domain,filesystem,platform}` — exact fixed-scale decimals, supported currencies/policy, currency-aware money, calendar/UTC/local-time helpers, rollback detection, typed UUID v4 IDs, user-data path resolution/layout, and safe resource paths. `cargo test --locked` passes 39 unit tests.
+- **Not implemented**: product UI, profile encryption/storage, backups, theme/locale loading, and all financial feature screens. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
 
 See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and [openspec/project/traceability.md](openspec/project/traceability.md) for the capability, owner-decision, and acceptance-scenario inventory.
 
@@ -100,7 +101,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-`npm run validate:specs` passes strictly for all 17 populated changes (85 required artifacts, 182 requirements, 433 scenarios; no placeholders). Strict validation covers proposal structure, requirement/scenario form, and scenario symmetry only; it does not prove implementation or executed M1 tests.
+`npm run validate:specs` passes strictly for all 18 populated changes (90 required artifacts, 196 requirements, 460 scenarios; no placeholders). Strict validation covers proposal structure, requirement/scenario form, and scenario symmetry only; it does not prove implementation or executed M1 tests.
 
 Native smoke instructions, including optional Windows WebView2 DOM assertions, are in [tests/native/README.md](tests/native/README.md).
 
@@ -111,16 +112,16 @@ Native smoke instructions, including optional Windows WebView2 DOM assertions, a
 - **Blank window does not open on Windows**: verify the WebView2 Runtime is installed. Runtime and navigation errors are failures, not intentional blankness.
 - **Linux build complains about webkit or gtk headers**: install the WebKitGTK 4.1 and related Tauri prerequisites for that distribution, then rerun `cargo check` and `npm run tauri dev`.
 - **`npm ci` fails**: confirm Node.js is within the supported range (`>=22.20.0`, tested `24.19.0`) and that `package-lock.json` is present and unmodified.
-- **OpenSpec validation fails**: a failure for any populated change is a real blocker and must not be suppressed. The current repository expects 17/17 populated changes passing strict validation.
+- **OpenSpec validation fails**: a failure for any populated change is a real blocker and must not be suppressed. The current repository expects 18/18 populated changes passing strict validation.
 - **A blank window appears unexpectedly blank during development**: intentional B0 blankness contains one mounted `main[data-testid="cheapapp-blank-root"]` with zero children and no console errors. A blank screen caused by a panic, failed navigation, or JavaScript exception is a failure.
 
 ## Planned product features (not implemented)
 
-The public MVP is planned as 16 proposed M1 capability changes. All 16 (`add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) plus the B0 shell change are authored as proposed changes; nothing in this table is implemented:
+The public MVP is planned as 16 proposed M1 capability changes; `add-domain-foundation` plus the implemented M1a.1 Rust foundation are prerequisite work. All 16 (`add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) plus the B0 shell change and `add-domain-foundation` are authored as changes; no product feature in this table is implemented:
 
 | Milestone | Capabilities |
 |---|---|
-| M1a foundation | Profiles, profile storage, encrypted backups, personalization/settings foundation |
+| M1a foundation | Shared Rust domain/filesystem foundation (implemented primitives only), profiles, profile storage, encrypted backups, personalization/settings foundation |
 | M1b core ledger | Categories, keyboard statement, accounts, currencies |
 | M1c planning | Monthly planning, budget summary and reserve coverage |
 | M1d valuation and exchange | Holdings, market data, dashboard, XLSX/CSV data exchange |

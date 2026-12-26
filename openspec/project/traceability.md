@@ -1,6 +1,6 @@
 # CheapApp traceability map
 
-This map inventories capabilities, owner decisions Q01–Q20, cross-capability acceptance examples A01–A22, and B0 scenarios B01–B05. The master specification requires mapping each item to a spec path, requirement, named scenario, status, and future or actual test. **Phase 7 B0 favicon-fix status: all 17 changes remain populated (85 required artifacts, 182 requirements, 433 scenarios) and strict validation passes 17/17; no placeholder remains. Phase 6 repaired the Windows native window guard and handle revalidation; Phase 7 added the approved local Pocket favicon metadata fix and isolated npm tooling cache, after which Windows dev- and built-mode native smoke both passed with zero console errors; human review is pending.** Only mappings in those authored `spec.md` files are specified below. Every planned scenario remains distinguishable from executed evidence; no M1 scenario has been executed. Checks that require the ignored local `openspec/CheapApp-Master-Spec.md` reference are unavailable in a clone; routine counts and strict validation use tracked files only.
+This map inventories capabilities, owner decisions Q01–Q20, cross-capability acceptance examples A01–A22, and B0 scenarios B01–B05. The master specification requires mapping each item to a spec path, requirement, named scenario, status, and future or actual test. **M1a.1 status: all 18 changes are populated (90 required artifacts, 196 requirements, 460 scenarios; strict validation 18/18; no placeholder remains). `add-domain-foundation` implements pure Rust domain/filesystem/platform modules with 39 passing unit tests; no Tauri command, UI, encryption/storage, backups, provider, or product feature exists. Windows dev/built B0 smoke remains the recorded native evidence; real offline launch, human visual review, and Linux checks remain pending.** Only mappings in those authored `spec.md` files are specified below. Foundation tests are executed evidence; every product scenario remains planned/unexecuted. Checks that require the ignored local `openspec/CheapApp-Master-Spec.md` reference are unavailable in a clone; routine counts and strict validation use tracked files only.
 
 ## 0. Status legend
 
@@ -18,15 +18,15 @@ Current repository statuses:
 
 - Project docs and root docs: **Implemented**.
 - B0 blank shell code/tooling/tests: **Implemented/Tested** for typecheck, build, lint, 36 Vitest tests (6 blank-root + 30 native smoke helper fixtures), and Rust fmt/check/clippy on the available Windows host. Automated Windows built-mode native smoke **passed** on 2026-12-26 with Vite stopped and network available (owned window selection, DOM mount, resize/minimize/restore, close, normal exit 0, no remaining owned process, isolated state unchanged, zero console errors); real offline launch is unverified. Automated Windows dev-mode native smoke also **passed** on 2026-12-26 after the approved local Pocket favicon fix and npm tool-cache isolation (owned window selection, DOM mount, resize/minimize/restore, close, process/port cleanup, isolated state unchanged, zero console errors; wrapper exit status unverified by design). Linux native smoke remains **Pending/not run**. The project owner reported manually launching on Windows and observing the expected blank window; this is owner-reported manual observation only. Rust test discovery: zero tests.
-- All 17 changes (`bootstrap-desktop-shell` and 16 `add-*` changes): **Specified** (85 required artifacts; 182 requirements; 433 scenarios; R5.1 reconciliation applied). Global strict validation reports 17 passed, 0 failed. No M1 code, live provider calls, or executed M1 tests.
+- All 18 changes (`bootstrap-desktop-shell`, `add-domain-foundation`, and 16 capability `add-*` changes): **Specified** (90 required artifacts; 196 requirements; 460 scenarios). Global strict validation reports 18 passed, 0 failed. M1a.1 foundation is implemented and tested with 39 Rust unit tests; no product UI/storage/encryption code, live provider calls, or product scenario tests exist.
 - No placeholder `add-*` change remains; every proposal/design/tasks/progress and delta spec exists and is strict-validated.
-- All M1 capabilities: **Specified only**; no M1 code or executed tests beyond the existing native-smoke helper fixtures.
+- Product capabilities beyond foundation: **Specified only**; no product tests executed beyond foundation unit tests and existing native-smoke helper fixtures.
 
 ## 1. Document and artifact inventory
 
 | Artifact | Expected | Actual status |
 |---|---|---|
-| `AGENTS.md` | Short entry point | Exists; reconciled with Phase 5 state |
+| `AGENTS.md` | Short entry point | Exists; reconciled with M1a.1 state |
 | `README.md` | User overview/setup/build | Exists; reconciled with Phase 7 state |
 | `CHANGELOG.md` | Unreleased actual bootstrap and documentation changes | Exists; records actual Phase 2–7 harness, documentation, favicon, and verification changes |
 | `openspec/RULES.md` | Standing rules, verification integrity, public-repository security | Exists |
@@ -38,6 +38,7 @@ Current repository statuses:
 | `openspec/specs/` | Verified baseline capabilities only | Empty with `.gitkeep` (correct pre-archive) |
 | `openspec/changes/archive/` | Completed/archived changes only | Empty with `.gitkeep` |
 | `openspec/changes/bootstrap-desktop-shell/` | Specified | 5 required artifacts exist; strict validation passed; Windows dev and built automated smoke passed; offline/Linux pending |
+| `openspec/changes/add-domain-foundation/` | Specified; foundation implemented/tested | 5 required artifacts exist; 39 passing Rust unit tests; strict validation passed; no UI/storage committed |
 | `openspec/changes/add-profiles/` | Specified | 5 required artifacts exist; strict validation passed |
 | `openspec/changes/add-profile-storage/` | Specified | 5 required artifacts exist; strict validation passed |
 | `openspec/changes/add-backups/` | Specified | 5 required artifacts exist; strict validation passed |
@@ -57,11 +58,12 @@ Current repository statuses:
 | `tests/native-smoke-lib.mjs`, `tests/native-smoke.mjs`, `tests/native-window.ps1`, `tests/native-smoke-lib.d.mts` | Hardened smoke harness | Exist; 30 fixture tests pass; Windows dev- and built-mode smoke passed with network available; npm wrapper cache isolated outside app-state snapshots; Linux not run |
 | `tests/native/README.md` | Repeatable native procedure | Exists; updated for verified helper classification, all-window diagnostics, handle revalidation, console URL diagnostics, and npm tool-cache isolation |
 
-## 2. Capability inventory (17 changes)
+## 2. Capability inventory (18 changes)
 
 | Capability slug | Change directory | Spec path | Milestone | Owner decisions | Acceptance examples | Spec status |
 |---|---|---|---|---|---|---|
 | `desktop-shell` | `bootstrap-desktop-shell` | `openspec/changes/bootstrap-desktop-shell/specs/desktop-shell/spec.md` | B0 | Q20 | B01–B05 | **Specified; Windows dev and built automated smoke passed; offline/Linux pending; owner-reported manual observation separate** |
+| `domain-foundation` | `add-domain-foundation` | `openspec/changes/add-domain-foundation/specs/domain-foundation/spec.md` | M1a | DEC-023, DEC-024 | supports A11, A12, A15, A18, A22 | **Foundation implemented and Rust-unit-tested (39 passed); strict validation passed; no product UI/storage** |
 | `profiles` | `add-profiles` | `openspec/changes/add-profiles/specs/profiles/spec.md` | M1a | Q12 | A15, A18 | **Specified; not implemented** |
 | `profile-storage` | `add-profile-storage` | `openspec/changes/add-profile-storage/specs/profile-storage/spec.md` | M1a | — | A15 | **Specified; not implemented** |
 | `backups` | `add-backups` | `openspec/changes/add-backups/specs/backups/spec.md` | M1a | Q11 | A15, A16 | **Specified; not implemented** |
@@ -120,6 +122,13 @@ These mappings supplement Q01–Q20; none is executed evidence. DEC-014 records 
 | DEC-021 support eligibility, placement, destinations, privacy | `add-support`: Optional voluntary support without feature gates; Home support placement and share coexistence; Planning support eligibility and useful fallback; Planning support layout within the page; Service selection and unresolved destinations; User-initiated reminder preference and confirmation; Support accessibility and theme integration; Support privacy and no automatic external transmission | Every core feature works without support; Home support actions remain horizontal; Hiding support leaves no support placeholder; A19 eligible Planning banner disappears after disabling reminders; Equal, negative, or missing previous delta suppresses support; Disabled reminders suppress the Planning placement; Planning banner keeps heading and services in separate columns; Long localized heading wraps within the banner; Unconfigured service has no invented link; Configured service opens externally only on activation; Service visibility is independent from destination availability; Cancelling disable confirmation keeps reminders; Reminder preference is isolated per profile; Support actions are keyboard and screen-reader operable; Support copy localizes and themes without remote assets; Rendering support makes no provider request; External support activation carries no financial state | Planned support/planning/dashboard tests for feature availability, horizontal Home actions, eligibility boundaries, layout coexistence/wrap, service visibility/destinations, confirmation/cancel/profile isolation, accessibility/themes, and no render/activation leakage | **Specified; planned only; OQ-015 destination decision handled without inventing a URL** |
 | DEC-022 RU/EN launch localization and synchronized prefs | `add-personalization`: Launch localization, formatting, and fallback; Synchronized header and Settings controls; Compact Settings information architecture; Profile-isolated visual state and transient cleanup | Russian or English is available from first launch; Locale change updates formatting without rewriting user data; Missing translation falls back without breaking the interface; Header and Settings display currency stay synchronized; Settings theme and locale update only the active profile; All Settings groups are reachable; Associated label operates its switch exactly once; Profile switch isolates theme, locale, accent, and sidebar state; Late preference update is rejected after session change; Logout clears transient visual overlays | Planned localization/preference tests for RU/EN launch, semantic keys/plurals/formatting, preservation of user content, missing-key fallback, header/Settings sync, per-profile state, single label activation, cleanup/late response rejection | **Specified; planned only; resolves OQ-003** |
 
+## 3b. M1a.1 decision mappings (DEC-023–DEC-024)
+
+| Decision | Owning change / requirement | Named scenarios | Verification evidence | Status |
+|---|---|---|---|---|
+| DEC-023 password, calendar, statement, user-filesystem policies | `add-domain-foundation` + appended requirements in `add-profile-storage`, `add-backups`, `add-planning`, `add-statement`, `add-personalization`, `add-profiles` | Foundation decimal/currency/money/calendar/time/filesystem tests plus consumer scenario updates | 39 Rust unit tests pass for foundation primitives; appended product policy scenarios remain planned; KDF calibration remains open | **Policy accepted; corresponding foundation primitives implemented/tested; product consumers pending** |
+| DEC-024 M1a.1 Rust domain/filesystem increment | `add-domain-foundation` | Domain foundation spec (8 requirements, 15 scenarios) | `cargo fmt/check/clippy/test --locked` passed; `npm` checks/build and strict validation passed | **Implemented and unit-tested; human review pending; no Tauri commands/UI** |
+
 ## 4. Acceptance examples A01–A22
 
 All examples are product checks from the master specification. "Specified" means a named scenario exists in an authored delta spec; it does not mean implemented or executed.
@@ -170,12 +179,13 @@ Review-correction fixture coverage (not native evidence): owned target rejection
 | Project documents | 7 | 7 | Reconciled through Phase 7 |
 | Memory documents | 5 | 5 | Reconciled through Phase 7 |
 | Root README/CHANGELOG/AGENTS | 3 | 3 | Reconciled through Phase 7; AGENTS scope statement still applies |
-| Change directories | 17 | 17 populated, 0 placeholders | None |
-| Populated change artifacts | 85 | 85 | None; 17/17 changes strict-validated |
-| Owner decisions Q01–Q20 | 20 | 20 mapped (Q15 spans Dashboard and Personalization) | All mapped decisions specified but unexecuted |
+| Change directories | 18 | 18 populated, 0 placeholders | None |
+| Populated change artifacts | 90 | 90 | None; 18/18 changes strict-validated |
+| M1a.1 Rust foundation tests | 39 | 39 passing | Product capability scenarios remain planned/unexecuted |
 | Phase 5 decisions DEC-014–DEC-022 | 9 | 9 mapped to owning requirements/scenarios/planned verification | DEC-014 owner-accepted; DEC-015–DEC-022 accepted specification directions; all unexecuted |
+| M1a.1 decisions DEC-023–DEC-024 | 2 | 2 recorded in memory and mapped to foundation/consumer specs | DEC-023 policy accepted; DEC-024 foundation implemented and unit-tested |
 | Acceptance examples A01–A22 | 22 | 22 mapped (A15, A18, A21 span multiple capabilities) | All mapped acceptance executed tests pending |
 | B0 scenarios B01–B05 | 5 | All 5 specified in `desktop-shell` | B01 dev and built automated passed on Windows; B02 dev and built automated exercised, human visual review pending; B03 built automated passed with network available but offline unverified; B04 built exit verified and dev close/cleanup passed with wrapper exit unverified by design; B05 test passed (6 of 36 tests); Linux not run; owner-reported manual Windows observation separate |
 | Baseline specs `openspec/specs/` | 0 until archive | 0 | Correct pre-archive |
 
-Every changed capability remains **Specified; not implemented**; no planned scenario is an executed test. Update this table only after the referenced behavior or test is actually implemented and verified. Verification note: checks that compare repository artifacts against the ignored local `openspec/CheapApp-Master-Spec.md` reference are unavailable in a clone; tracked counts and strict validation do not depend on that absent external file.
+The M1a.1 domain/filesystem foundation is **Implemented/Tested** (39 Rust unit tests); every product capability beyond foundation remains **Specified; not implemented**, and no product scenario is an executed test. Update this table only after the referenced behavior or test is actually implemented and verified. Verification note: checks that compare repository artifacts against the ignored local `openspec/CheapApp-Master-Spec.md` reference are unavailable in a clone; tracked counts and strict validation do not depend on that absent external file.

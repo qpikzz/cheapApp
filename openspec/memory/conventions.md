@@ -24,8 +24,7 @@ These conventions support consistent implementation and review. Standing agent r
 
 - Transactions use unambiguous complete calendar dates (`YYYY-MM-DD`).
 - Plans and monthly closure use year-month keys (`YYYY-MM`).
-- Events and audit timestamps use ISO 8601 timestamps with explicit UTC offsets.
-- Separate calendar dates from instants. Time-zone boundary policy remains open in `known-issues.md` until decided for profiles.
+- Events and audit timestamps use UTC technical timestamps; local display derives from the current OS timezone offset on each call. Financial calendar dates (`YYYY-MM-DD`) and year-month keys (`YYYY-MM`) are never shifted by timezone changes. Month boundaries follow the current local system time, and rollback detection prevents reopening closed months or duplicating backups (DEC-023).
 
 ## Money and quantities
 
@@ -69,13 +68,13 @@ These conventions support consistent implementation and review. Standing agent r
 - Record actual commands and outcomes in the active change's `progress.md`. Distinguish discovered tests from meaningful coverage and planned scenarios from executed tests.
 - State actual OS coverage and method. A browser or DOM test does not prove native window behavior, and an owner-reported manual observation does not prove automated, built-binary, offline, or other-target behavior.
 - R5.1 shared-contract verification must cover support/Share geometry, planning eligibility and allocation layout, market data/position weighting and missing-weight exclusion, AI permission switches and lifecycle, and RU/EN preference cleanup across profiles.
-- `npm run validate:specs` currently validates 17/17 populated changes with no failures (85 required artifacts, 182 requirements, 433 scenarios); this is specification validation, not M1 implementation/test execution.
+- `npm run validate:specs` currently validates 18/18 populated changes with no failures (90 required artifacts, 196 requirements, 460 scenarios); this is specification validation, not M1 product implementation/test execution. `add-domain-foundation` adds 39 executed Rust unit tests; all other M1 scenarios remain planned.
 
 ## Verification and completion states
 
 - Distinguish **planned**, **implemented**, **tested**, **blocked**, and **reviewed** states explicitly in memory, progress logs, traceability, and reports. Never merge them.
 - Never treat a placeholder directory, metadata-only `.openspec.yaml`, empty template, or 1-line placeholder README as a completed spec, design, task list, or progress log. The Phase 5 repository has no placeholder change remaining.
-- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (currently 17 populated changes, 85 required artifacts, 182 requirements, 433 scenarios; owner decisions Q01–Q20; acceptance examples A01–A22; B0 scenarios B01–B05).
+- Never record unverified completion in memory or reports. Validate actual artifact counts against expected counts before claiming completion (currently 18 populated changes, 90 required artifacts, 196 requirements, 460 scenarios; owner decisions Q01–Q20; acceptance examples A01–A22; B0 scenarios B01–B05; DEC-001–DEC-024).
 - Acceptance of a decision or design direction (for example owner acceptance in DEC-014 and R5.1 specification decisions DEC-015–DEC-022) is not implementation, test execution, human review of code, or Git authorization.
 - Report exact commands and outcomes; list checks not run with reasons. Planned scenarios are not executed tests.
 - Apply the full verification and reporting integrity rules in [openspec/RULES.md](../RULES.md) section 7; this section summarizes them for documentation work.

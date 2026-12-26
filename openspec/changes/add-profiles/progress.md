@@ -75,3 +75,8 @@ Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/
 - `npm run validate:specs` passed 17/17 (`Totals: 17 passed, 0 failed (17 items)`) across 85 required artifacts, 182 requirements, and 433 scenarios. Static audit found no missing artifacts or scenario coverage, no requirement body over 500 characters (maximum 497), no Cyrillic authored documentation, and no broken local Markdown links.
 - `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` (16 modules transformed) passed; `cargo fmt --check`, `cargo check`, and `cargo clippy -- -D warnings` passed; `cargo test` discovered 0 tests, expected for the B0 shell. These are existing B0/tooling checks, not M1 implementation tests.
 - Automated native B01–B04 smoke, real offline launch, resize/close, and Arch Linux/Ubuntu checks remain NOT RUN; the owner-reported manual Windows blank-window observation remains separate. All implementation tasks remain unchecked; human review is required before any Git action.
+
+## M1a.1 policy reconciliation (2026-12-26)
+
+- Appended requirement 'External portable profile paths' and its two scenarios per DEC-023: opening a profile from an explicit user-selected external path and rejecting unsafe replacement or cross-profile path confusion. Remains planned; only pure path helpers exist in M1a.1 foundation, with no profile storage implementation or product test.
+- Global `npm run validate:specs` passed 18/18 after policy/spec reconciliation (90 required artifacts, 196 requirements, 460 scenarios); counts for earlier Phase 5 entries remain historical snapshots.

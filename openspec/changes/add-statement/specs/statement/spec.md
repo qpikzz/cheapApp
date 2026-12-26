@@ -270,3 +270,17 @@ The Statement MUST NOT create scheduled recurring entries, automated drafts, or 
 
 - **WHEN** a user records a salary or rent row, closes and reopens the app, and advances the calendar to another month
 - **THEN** no recurring or draft transaction is created until the user explicitly enters or confirms one
+
+### Requirement: Six visible columns and row detail fields
+
+The Statement grid SHALL show exactly six visible columns: Type, Date, Category, Subcategory, Amount, and Comment. Currency selection MUST live inside the Amount cell, and optional account association MUST appear in row details rather than as a seventh visible column.
+
+#### Scenario: Six visible columns define the statement grid
+
+- **WHEN** the Statement destination renders a populated or blank profile
+- **THEN** the visible grid headers are Type, Date, Category, Subcategory, Amount, and Comment, with no separate currency or account column
+
+#### Scenario: Currency and optional account remain usable in their approved places
+
+- **WHEN** the user changes a row's currency or links an account to a row
+- **THEN** currency selection occurs inside the Amount cell, optional account association is available in row details, and the six visible columns remain unchanged

@@ -1,6 +1,6 @@
 # CheapApp agent entry point
 
-CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 bootstrap shell plus Phase 1 foundation documentation and Phase 2–5 specification authoring**: a buildable Tauri 2 desktop shell with an intentionally blank window, tooling, tests, project foundation documents, and reconciled memory. All 17 change specifications (`bootstrap-desktop-shell` and 16 `add-*` changes) are populated and strict-validated (85 required artifacts, 182 requirements, 433 scenarios); no placeholder change directory remains. Product features are planned but not implemented.
+CheapApp is a local-first personal budgeting desktop application. The current repository state is **B0 blank desktop shell plus the implemented M1a.1 Rust domain/filesystem foundation and reconciled specifications**: a buildable Tauri 2 shell with an intentionally blank window, tooling, tests, project documents, and memory. All 18 change specifications (`bootstrap-desktop-shell`, `add-domain-foundation`, and 16 `add-*` product changes) are populated and strict-validated (90 required artifacts, 196 requirements, 460 scenarios); no placeholder remains. Product screens, profile encryption/storage, backups, providers, and feature UI are planned but not implemented. The M1a.1 Rust foundation has 39 passing unit tests; nothing is staged or committed.
 
 ## Start here
 
@@ -19,16 +19,18 @@ CheapApp is a local-first personal budgeting desktop application. The current re
 | `openspec/project/` | Product, technical baseline, architecture, security, design system, roadmap, and traceability documents |
 | `openspec/memory/` | Persistent handoff index, decisions, lessons, known issues, and conventions |
 | `openspec/specs/` | Verified baseline capabilities only; populated when a change is archived |
-| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` are populated proposed changes |
+| `openspec/changes/` | Active changes. `bootstrap-desktop-shell` is the B0 change; `add-domain-foundation` is the implemented M1a.1 Rust foundation change; `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` are populated proposed changes |
 | `openspec/changes/archive/` | Completed and synchronized changes only |
 | `src/` | React and strict TypeScript frontend for the B0 blank shell |
-| `src-tauri/` | Tauri 2 Rust shell and configuration |
+| `src-tauri/` | Tauri 2 Rust shell plus M1a.1 pure domain, filesystem, and platform modules |
 | `tests/` | Vitest blank-root regression tests and repeatable native smoke procedure |
 
 ## Boundary of the current assignment
 
 - B0 bootstrap is implemented and documented: one native window titled CheapApp with a deliberately blank client area, build tooling, checks, tests, agent workflow, and project documentation. The project owner reported observing the expected blank window after a manual Windows launch; that report is not automated native/built/offline smoke or resize/close/Linux verification, which remain pending.
-- M1 product capabilities are planned as proposed changes and must not be implemented at B0. All 17 populated changes have `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md` (85 artifacts, 182 requirements, 433 scenarios). Planned scenarios are not executed tests. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
+- M1a.1 domain foundation is implemented and unit-tested in `src-tauri/src/{domain,filesystem,platform}`: exact decimal/currency/money primitives, calendar/UTC/local-time helpers and rollback detection, typed UUID IDs, user-data path resolution/layout, and safe resource paths. This work is unstaged/untracked and pending human review; no Tauri commands or UI were added.
+- All other M1 product capabilities remain planned as proposed changes and must not be implemented until separately assigned. All 18 populated changes have `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md` (90 artifacts, 196 requirements, 460 scenarios). Planned scenarios are not executed tests. Do not build a welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner.
+- Owner-approved policy in DEC-023 governs future work: password 12–128/no composition/strength/offline blocklist (KDF calibration open), OS timezone with preserved `YYYY-MM-DD` dates and rollback protection, Statement six visible columns (Type, Date, Category, Subcategory, Amount, Comment) with currency inside Amount and optional account in details, and user filesystem/resource architecture with declarative JSON resources and no executable/remote assets.
 - Do not make live provider requests during bootstrap.
 - Do not commit, push, publish, deploy, or open a pull request unless a human gives separate explicit approval for that specific Git action. See `openspec/RULES.md` for the review gates.
 

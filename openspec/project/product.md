@@ -1,6 +1,6 @@
 # CheapApp product specification
 
-This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. All 17 changes (`bootstrap-desktop-shell` and the 16 `add-*` additions) are populated with complete required artifacts (85 artifacts, 182 requirements, and 433 scenarios) and pass strict validation; no placeholder remains. Status: **Phase 5 R5.1 documentation authoring, repository reconciliation, and final documentation verification are complete (2026-12-26); human review is pending; product implementation is not complete.**
+This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. All 18 changes (`bootstrap-desktop-shell`, `add-domain-foundation`, and the 16 `add-*` capability additions) are populated with complete required artifacts (90 artifacts, 196 requirements, and 460 scenarios) and pass strict validation; no placeholder remains. Status: **B0 shell, M1a.1 Rust domain/filesystem foundation, and specification reconciliation are implemented/verified as recorded; human review is pending; product features remain unimplemented.**
 
 ## 1. Product identity
 
@@ -13,7 +13,7 @@ Two deliverables exist in this repository:
 | B0 bootstrap | One native window with an intentionally blank client area, build tooling, checks, tests, agent workflow, and project documentation | Actual setup, exact versions, verification evidence, and limitations |
 | M1 product | No user-facing features | All future MVP capabilities, including edge cases, interfaces, acceptance examples, and dependencies |
 
-**B0 status**: the blank shell, local tooling, and foundation documents exist. All 17 change directories are populated with the five required artifacts each (85 artifacts total: 182 requirements, 433 scenarios), strict validation passes 17/17, and no placeholder remains. No M1 feature is implemented and all implementation tasks remain unchecked. The project owner reported manually launching on Windows and observing the expected blank window; automated native/built/offline/resize/close/Linux evidence remains pending.
+**Current status**: the blank shell, local tooling, and foundation documents exist, and M1a.1 adds pure Rust domain/filesystem primitives with 39 passing unit tests. All 18 change directories are populated with the five required artifacts each (90 artifacts total: 196 requirements, 460 scenarios), strict validation passes 18/18, and no placeholder remains. No M1 product feature is implemented and all product implementation tasks remain unchecked; foundation-only tasks are checked in `add-domain-foundation`. The project owner reported manually launching on Windows and observing the expected blank window; automated native/built/offline/resize/close/Linux evidence remains limited as recorded in memory.
 
 ## 2. User problem and legacy workflow
 
@@ -55,7 +55,7 @@ The product must reproduce that reasoning without requiring spreadsheet formulas
 
 The following are explicitly outside B0 and/or the public MVP. They must not be promised as MVP features:
 
-- **At B0**: no welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner; no live provider requests; no M1 implementation.
+- **Product code status**: no welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists; no live provider requests; no M1 product feature is implemented (only the M1a.1 Rust foundation modules exist).
 - **Statement**: no separate transfer type, no internal transfers, no automatic drafts, no scheduled recurring entries, no receipt photos, and no split editor. Refunds are separate income rows; mixed purchases require two independent rows.
 - **Accounts/holdings**: no trade ledger, cost basis, tax engine, or realized return accounting. A valuation change is not investment income. Holdings accounts accept asset quantities rather than a manually entered portfolio total.
 - **Planning**: no unused-limit carryover to another month. Copies are independent snapshots. No automatic budget reassignment.
@@ -169,7 +169,7 @@ MVP uses a fixed desktop layout with six destinations:
 
 The sidebar and navigation layout remain fixed across profiles; collapse state is profile-scoped. At B0 none of these screens is implemented.
 
-## 8. MVP capability catalog (all 17 specifications authored and strict-validated; implementation pending)
+## 8. MVP capability catalog (all capability specifications authored and strict-validated; product features pending, M1a.1 foundation implemented)
 
 | # | Capability slug | Summary | Proposed change | Spec file status |
 |---|---|---|---|---|
@@ -190,7 +190,7 @@ The sidebar and navigation layout remain fixed across profiles; collapse state i
 | 7.15 | `ai-assistant` | M1 local/optional external provider with user key, profile-scoped conversations, stable greeting/hint pools, granular default-off permissions enforced in code, disclosure before send, inert untrusted output, previewed edits with explicit confirmation/revalidation, chat retention/key storage open | `add-ai-assistant` | Authored and strict-validated; implementation pending |
 | 7.16 | `support` | Optional voluntary contributions in M1, no paid gates/unsolicited messages, horizontal Home banner with stacked service actions beside Share, Planning slot only on improving complete actual delta, reviewed HTTPS link gating, immediate user-disabled reminders, OQ-015 open | `add-support` | Authored and strict-validated; implementation pending |
 
-Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. With `bootstrap-desktop-shell`, all 17 populated changes have complete required artifacts: 85 artifacts, 182 requirements, and 433 scenarios are authored and strict-validated. No M1 feature is implemented and all change tasks remain unchecked.
+Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. With `bootstrap-desktop-shell` and `add-domain-foundation`, all 18 populated changes have complete required artifacts: 90 artifacts, 196 requirements, and 460 scenarios are authored and strict-validated. M1a.1 includes the pure Rust domain/filesystem foundation (39 unit tests); no M1 product feature is implemented and all product change tasks remain unchecked.
 
 ## 9. Binding owner decisions (Q01–Q20)
 
@@ -244,8 +244,8 @@ Open product policy is tracked in [memory/known-issues.md](../memory/known-issue
 1. Open-source license (pre-release).
 2. Release identity and signing (M1e release).
 3. UI locales: resolved for launch as Russian and English, with immediate profile-scoped switching; additional locales are not planned.
-4. Profile calendar and time-zone policy (M1a).
-5. Password policy and KDF calibration (M1a); early 8–64 plus digit/symbol and a later longer-password recommendation were never reconciled.
+4. Profile calendar and time-zone policy (M1a): resolved by DEC-023 (automatic OS time zone, UTC technical timestamps, preserved `YYYY-MM-DD` financial dates, local month boundaries, rollback protection); consumer implementation remains pending.
+5. Password policy and KDF calibration (M1a): password policy resolved by DEC-023 (12–128 characters, no composition classes, strength indicator, offline common-password blocklist); Argon2id cost calibration remains open before v1 profile files exist.
 6. Precise encryption format review and interoperability fixtures (M1a).
 7. Optional financial-band semantics (post-MVP unless confirmed; never for pricing/targeting).
 8. Backup location portability (M1a).

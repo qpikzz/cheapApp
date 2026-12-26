@@ -175,3 +175,17 @@ Preferences for theme, custom accents, locale, sidebar state, map visibility, an
 
 - **WHEN** a profile closes with an open suggestion list, comment-history overlay, or theme preview
 - **THEN** those transient overlays are dismissed and never appear when another profile opens
+
+### Requirement: User-installable declarative themes and locales
+
+CheapApp SHALL support user-installable declarative JSON themes and localization catalogs alongside built-in RU/EN and five themes, discovered automatically with manual reload, inherited through semantic `extends`, and profile-scoped. Invalid resources MUST NOT crash the app; resources MUST NOT execute JavaScript, arbitrary CSS, or remote executable assets; custom resources MUST be preserved across updates; a graphical theme editor is outside MVP.
+
+#### Scenario: Valid JSON theme or locale is discovered and loaded safely
+
+- **WHEN** a user installs a valid declarative JSON theme or locale resource under the user data layout and triggers reload
+- **THEN** CheapApp discovers it automatically, applies inheritance through semantic keys, stores the active selection per profile, and preserves the custom file across updates
+
+#### Scenario: Invalid or unsafe resource is isolated
+
+- **WHEN** a user resource has an invalid schema or size, contains executable or remote content, or introduces an inheritance cycle
+- **THEN** CheapApp rejects or safely falls back from that resource without crashing, keeps the active profile data usable, and preserves the user's file

@@ -1,6 +1,6 @@
 # CheapApp security and privacy specification
 
-This document states the threat model, portable file format direction, data lifecycle, backup rules, permissions, AI boundaries, import/export safety, release checks, and unresolved security decisions. It is documentation for planned M1 behavior; no M1 security feature is implemented at B0. The B0 shell holds no financial data and makes no provider requests.
+This document states the threat model, portable file format direction, data lifecycle, backup rules, permissions, AI boundaries, import/export safety, release checks, and unresolved security decisions. It is documentation for planned M1 behavior; no M1 security feature (encryption, password auth, backups, storage, permissions) is implemented. M1a.1 adds only pure Rust domain/filesystem primitives with safe path/resource validation, and no network requests or real financial data exist.
 
 ## 1. Security principles
 
@@ -223,7 +223,7 @@ Before any release or public source publication:
 - Confirm open-source license decision (OQ-001) and release identity/signing (OQ-002) are resolved. OQ-003 is resolved for Russian/English launch localization with profile-scoped immediate switching; additional locales are not planned.
 - Verify dependency licenses, maintenance, permissions, precision, and platform support; commit lockfiles.
 - Confirm no secrets, profiles, private logs, generated dependency trees, distribution binaries, or local absolute paths are tracked.
-- Run formatting, type checks, lint, tests, production build, Rust checks, and OpenSpec strict validation; record actual outcomes and distinguish zero discovered tests from meaningful coverage. Currently all 17 populated changes (85 required artifacts, 182 requirements, 433 scenarios) pass strict validation; no M1 implementation exists.
+- Run formatting, type checks, lint, tests, production build, Rust checks, and OpenSpec strict validation; record actual outcomes. Currently all 18 populated changes (90 required artifacts, 196 requirements, 460 scenarios) pass strict validation; M1a.1 has 39 passing Rust unit tests, while no product security feature or encryption implementation exists.
 - Native launch, resize, close, and built-binary checks must be recorded per target; headless build alone does not establish a successful visible launch.
 - Require security review for the v1 profile container, KDF calibration, migration/rollback, backup restore, AI permissions, provider terms, PNG Share allowlisting/metadata, and Support destination review.
 - Never claim security guarantees without independent verification.
@@ -237,8 +237,7 @@ Tracked in [memory/known-issues.md](../memory/known-issues.md):
 |---|---|---|---|
 | OQ-001 | Open-source license | Pre-release | Choose before publishing source publicly |
 | OQ-002 | Release identity and signing | M1e release | Decide publisher identity and signing credentials outside the repository |
-| OQ-004 | Profile calendar and time-zone policy | M1a | Store calendar dates separately from instants; define profile time zone before close-boundary implementation |
-| OQ-005 | Password policy and KDF calibration | M1a | Reconcile early 8–64 plus digit/symbol vs later longer-password recommendation; measure Argon2id costs on supported hardware and choose one policy before v1 files exist |
+| OQ-005 | KDF calibration (password policy resolved by DEC-023) | M1a | Password policy: 12–128 chars, no composition classes, strength indicator, offline common-password blocklist; still measure Argon2id costs on supported hardware before v1 files exist |
 | OQ-006 | Precise encryption format review | M1a | Validate documented v1 container with interoperability fixtures and specialist review |
 | OQ-008 | Backup location portability | M1a | Store device path preference and revalidate after transfer; never copy machine secrets |
 | OQ-009 | Quote-provider legal terms and coverage | M1d | Confirm redistribution, derived-data, and regional access terms before enabling each provider |
@@ -248,6 +247,6 @@ Tracked in [memory/known-issues.md](../memory/known-issues.md):
 | OQ-014 | First supported AI models and endpoints | M1e | Publish tested local endpoint compatibility and optional provider setup requirements before release |
 | OQ-015 | Donation destination and provider | M1e | Decide before enabling support banners; never invent a payment URL |
 
-Resolved: OQ-003 supports Russian and English UI from launch with profile-scoped immediate switching and safe fallback; additional locales are not planned.
+Resolved: OQ-003 supports Russian and English UI from launch with profile-scoped immediate switching and safe fallback; additional locales are not planned. DEC-023 resolves OQ-004 calendar/time policy (automatic OS time zone, UTC technical timestamps, preserved `YYYY-MM-DD` financial dates, local month boundaries, rollback protection) and the OQ-005 password-policy portion; Argon2id calibration remains open.
 
 Also open but not primarily security: OQ-007 optional financial-band semantics (post-MVP unless confirmed; never for pricing/targeting), OQ-012 edit/undo limits (M1b).

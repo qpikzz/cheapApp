@@ -122,3 +122,17 @@ Restore SHALL be initiated separately from normal opening, require the password 
 
 - **WHEN** a valid matching backup authenticates and is verified for restore
 - **THEN** the current profile is replaced through the verified safe-replacement path, the backup remains in place unless separately managed, and the user is warned that later changes were rolled back
+
+### Requirement: Local calendar boundaries and clock rollback protection
+
+Backup scheduling SHALL use local calendar-month boundaries from the current OS timezone. If the system clock moves backward, CheapApp MUST NOT create a duplicate automatic copy for an already-covered month or prune valid copies based on the rolled-back clock; it SHALL surface the clock anomaly and preserve existing backups.
+
+#### Scenario: Automatic backup month follows local system time
+
+- **WHEN** the local OS timezone crosses the first day of a new calendar month at a safe checkpoint
+- **THEN** CheapApp uses the local month key for the automatic backup without shifting stored calendar dates or duplicating the prior month's copy
+
+#### Scenario: Clock rollback does not duplicate backups or prune
+
+- **WHEN** the system clock moves backward into a previously covered backup month
+- **THEN** CheapApp reports the anomaly, creates no duplicate automatic copy for that month, prunes nothing, and leaves existing automatic and manual backups untouched

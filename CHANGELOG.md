@@ -13,7 +13,10 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - Root npm scripts for `dev`, `build`, `typecheck`, `test`, `test:watch`, `lint`, `tauri`, `openspec`, and `validate:specs`.
 - Non-vacuous Vitest and jsdom blank-root test suite covering mounted blankness, missing mount detection, visible-child detection, visible-text detection, and loud failure when the root element is missing.
 - Repeatable native smoke documentation and helper scripts under `tests/`.
-- OpenSpec project configuration, standing agent rules, memory files, and change directories for `bootstrap-desktop-shell` and the 16 proposed M1 capability changes.
+- OpenSpec project configuration, standing agent rules, memory files, and change directories for `bootstrap-desktop-shell`, `add-domain-foundation`, and the 16 proposed M1 capability changes.
+- M1a.1 pure Rust domain/filesystem foundation: exact fixed-scale decimal/currency/money primitives, calendar/UTC/local-time helpers with rollback detection, typed UUID v4 IDs, user-data path resolution/layout, and safe resource paths (`src-tauri/src/{domain,filesystem,platform}`), with 39 passing unit tests.
+- Added `uuid = 1.30.0` (`v4`) and `time = 0.3.55` (`local-offset`) direct Rust dependencies and updated `src-tauri/Cargo.lock` (including `num_threads`/`libc`).
+- Added the `add-domain-foundation` change artifacts (8 requirements, 15 scenarios) and appended 6 policy requirements/12 scenarios to `add-statement`, `add-personalization`, `add-profile-storage`, `add-backups`, `add-planning`, and `add-profiles` (total 18 changes, 90 required artifacts, 196 requirements, 460 scenarios).
 - Phase 1–5 project foundation documents and reconciliations: `README.md`, `CHANGELOG.md`, `openspec/project/product.md`, `tech-stack.md`, `architecture.md`, `security.md`, `design-system.md`, `roadmap.md`, and `traceability.md`.
 - Mandatory verification and reporting integrity rules and permanent public-repository security requirements in `openspec/RULES.md`.
 - Complete change artifacts and strict-validated delta specs for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups` (20 required artifacts).
@@ -27,8 +30,9 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 
 ### Changed
 
+- Reconciled M1a.1 owner-approved policies in DEC-023/DEC-024 and current documentation: password 12–128/no composition/offline blocklist with KDF calibration still open, OS timezone with preserved `YYYY-MM-DD` dates and rollback protection, Statement six visible columns with currency in Amount and optional account in details, and user filesystem/resource architecture with declarative JSON resources and no executable/remote assets.
 - Reconciled `openspec/memory/` documents with actual repository state across Phases 1–5: corrected placeholder/change counts, fixed broken links, added Q01–Q20 coverage, corrected decision attribution, separated verified from planned work, and recorded DEC-014 acceptance, DEC-015–DEC-022 R5.1 decisions, resolved OQ-003/IR-002, and current verification gaps.
-- Updated `AGENTS.md`, `README.md`, all seven project documents, all 17 change progress logs, and memory for Phase 5: 85 required artifacts across 17 populated changes, 182 requirements, 433 scenarios, RU/EN launch localization, R5.1 visual/interaction reconciliation, and current shared-contract boundaries.
+- Updated `AGENTS.md`, `README.md`, all seven project documents, all 16 M1 change progress logs, and memory for Phase 5: 85 required artifacts across 17 populated changes at that historical checkpoint, 182 requirements, 433 scenarios, RU/EN launch localization, R5.1 visual/interaction reconciliation, and current shared-contract boundaries.
 - Corrected Phase 3 review findings in the existing financial-core changes: stored-fact duplication, zero-quantity and unavailable-price evaluation order, pending-conversion consumer contracts, and single aggregate rounding with deterministic remainder allocation.
 - Reconciled phase status and memory language so independent AI reviews of ZIP snapshots are not described as human sign-off or commit-bound approval; owner-reported manual Windows observation remains separate from automated native evidence.
 - Hardened native smoke scripts with isolated loopback debugging endpoints, owned process and single-window checks, per-mode private evidence outside the repository, isolated application state, and explicit dev/built exit reporting.

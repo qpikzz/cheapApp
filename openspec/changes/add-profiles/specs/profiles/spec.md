@@ -104,3 +104,17 @@ On a profile switch, CheapApp SHALL clear the previous profile's UI state, decry
 
 - **WHEN** a delayed asynchronous response arrives after the session generation has changed
 - **THEN** CheapApp rejects or discards it without changing data, notifications, or visible state for the active profile
+
+### Requirement: External portable profile paths
+
+Portable profile opening SHALL accept user-selected `.chp-profile` paths outside the default profile directory and outside the application user-data tree. Opening an external path MUST NOT copy, move, or silently rewrite the file; the profile's stable UUID and password rules apply unchanged.
+
+#### Scenario: User opens a portable profile from another location
+
+- **WHEN** the user selects a valid `.chp-profile` file on a removable drive or another folder outside the default profile directory and supplies its password
+- **THEN** CheapApp opens that external profile without requiring it to be copied into the default profile directory or changing the file's location
+
+#### Scenario: External profile identity remains independent of path
+
+- **WHEN** an external profile is closed and reopened later from a different external path
+- **THEN** its stable UUID, display name, and password rules remain unchanged and no silent write occurs during open

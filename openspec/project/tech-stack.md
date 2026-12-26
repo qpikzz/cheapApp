@@ -1,13 +1,14 @@
 # CheapApp technical baseline and stack
 
-This document records the actual B0 toolchain, commands, reasons, platform differences, alternatives, toolchain prerequisites, and deferred dependencies. It describes the implemented blank shell and the documented later engineering direction. M1 features are not implemented.
+This document records the actual B0 toolchain, commands, reasons, platform differences, alternatives, toolchain prerequisites, and deferred dependencies. It describes the implemented blank shell plus the implemented M1a.1 pure Rust domain/filesystem foundation and the documented later engineering direction. M1 product features are not implemented.
 
 ## 1. Current repository state
 
 - **B0 desktop shell**: implemented and buildable (Tauri 2 + Rust + React + strict TypeScript + Vite + npm).
+- **M1a.1 domain/filesystem foundation**: implemented in `src-tauri/src/{domain,filesystem,platform}` with 39 passing Rust unit tests; no Tauri commands or UI wiring added.
 - **Phase 1 documentation**: present (this document and related project/memory documents).
-- **OpenSpec change specifications**: all 17 changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) have complete artifacts and strict-validated proposal deltas (85 required artifacts, 182 requirements, 433 scenarios). No placeholder change remains; validation passing does not imply implementation.
-- **M1 product capabilities**: documented as planned only; no M1 feature dependencies are installed and no M1 code exists.
+- **OpenSpec change specifications**: all 18 changes (`bootstrap-desktop-shell`, `add-domain-foundation`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) have complete artifacts and strict-validated proposal deltas (90 required artifacts, 196 requirements, 460 scenarios). No placeholder change remains; validation passing does not imply implementation.
+- **M1 product capabilities beyond the foundation**: documented as planned only; no product UI, encryption/storage, backup, provider, or feature dependencies are installed and no product feature code exists. M1a.1 added only Rust `uuid = 1.30.0` (`v4`) and `time = 0.3.55` (`local-offset`); the lockfile also records transitive `num_threads`/`libc`.
 
 ## 2. Actual B0 versions and tested host
 
@@ -54,9 +55,10 @@ The following actual results were observed on the B0 host (Phase 1–Phase 7 B0 
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Passed (exit 0) | Rust formatting |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | Passed (exit 0) | Rust shell compiles |
 | `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` | Passed (exit 0) | No warnings in shell |
-| `cargo test --manifest-path src-tauri/Cargo.toml` | Zero tests discovered | Expected for B0 shell entry point; not Rust test coverage |
-| `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js`; rerun after Phase 7 harness edits |
-| `npm run validate:specs` | 17 passed, 0 failed | Strict validation passes for all 17 populated proposed changes (85 artifacts, 182 requirements, 433 scenarios); no placeholder remains |
+| `cargo test --manifest-path src-tauri/Cargo.toml --locked` | Passed on 2026-12-26 (39 passed, 0 failed) | M1a.1 pure Rust domain/filesystem/platform tests; previously zero tests at B0 |
+| M1a.1 Rust checks (2026-12-26) | Passed | `cargo fmt --check`, `cargo check --locked`, `cargo clippy --all-targets --all-features --locked -- -D warnings`, and `cargo test --locked` (39 passed) |
+| M1a.1 frontend checks (2026-12-26) | Passed | `npm run typecheck`, `npm run lint`, `npm test` (2 files, 36 tests), and `npm run build` unchanged |
+| `npm run validate:specs` | 18 passed, 0 failed | Strict validation passes for all 18 populated changes (90 required artifacts, 196 requirements, 460 scenarios); no placeholder remains |
 | Owner-reported manual launch | Reported observed on Windows | Project owner reported manually launching and observing the expected blank window; not automated native/built/offline/resize/close/Linux evidence |
 | Windows built native smoke | Passed automated (exit 0) on 2026-12-26 | Fresh release binary rebuilt in Phase 7 with approved local favicon; Vite stopped; network available; one owned app window plus one verified runtime helper, DOM mount, resize/minimize/restore, close, normal exit 0, no leftover owned process, isolated state unchanged, zero console errors; real offline launch not verified |
 | Windows dev native smoke | Passed automated (exit 0) on 2026-12-26 | After approved favicon metadata fix and npm tool-cache isolation: window guard/DOM/resize/minimize/restore/close, zero console errors, processes gone, dev server closed, isolated state unchanged; dev wrapper exit marked unverified by design |
@@ -129,8 +131,8 @@ Notes:
 
 - `npm run build` is typecheck plus production frontend build; it does not compile Rust.
 - `npm test` is one-shot Vitest; `test:watch` is interactive.
-- `npm run validate:specs` passes strict validation for all 17 populated changes (`bootstrap-desktop-shell` and 16 `add-*` changes); no placeholder remains. Passing validation covers proposal structure, requirement/scenario form, and scenario symmetry only, not implementation or executed M1 tests.
-- `cargo test` currently discovers zero Rust tests because B0 Rust code is only the shell entry point; report that honestly rather than claiming Rust test coverage.
+- `npm run validate:specs` passes strict validation for all 18 populated changes (`bootstrap-desktop-shell`, `add-domain-foundation`, and 16 `add-*` changes; 90 required artifacts, 196 requirements, 460 scenarios); no placeholder remains. Passing validation covers proposal structure, requirement/scenario form, and scenario symmetry only, not implementation or executed M1 product tests.
+- `cargo test --locked` runs 39 M1a.1 Rust unit tests for the implemented domain/filesystem foundation; all planned product-capability scenarios remain unexecuted.
 
 ## 5. Repository tooling configuration
 
@@ -207,7 +209,7 @@ Rejected or excluded alternatives: SQL database for the agreed portable JSON for
 
 ## 9. Deferred dependencies
 
-- All M1 capability libraries (encryption, decimal arithmetic, charts, XLSX/CSV, state management, UI components) remain deferred until their change is approved and designed.
+- Most M1 capability libraries (encryption, external decimal library, charts, XLSX/CSV, state management, UI components) remain deferred until their change is approved and designed. Direct Rust dependencies `uuid = 1.30.0` (`v4`) and `time = 0.3.55` (`local-offset`) are installed for the implemented M1a.1 foundation; decimal arithmetic is implemented locally as fixed-scale `i128`.
 - OpenSpec remains a development-only CLI dependency; the application must not import it.
 - No feature dependency may be installed merely because it is listed as a candidate in the master specification.
 - Any future dependency addition must be recorded with its reason, version, license, and platform impact, and must not be committed without human review.

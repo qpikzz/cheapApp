@@ -136,3 +136,17 @@ Storage SHALL treat the profile path as an opaque user-selected location, suppor
 
 - **WHEN** a valid profile file is copied to a new path or another supported OS and opened with its password
 - **THEN** it opens without depending on its original filename or original machine's local paths
+
+### Requirement: Password policy and strength feedback
+
+Passwords SHALL be 12–128 characters with no mandatory character-composition classes, and password entry SHALL show a strength indicator. Authentication MUST reject passwords on an offline common-password blocklist before key derivation; the interface MUST explain policy failures without exposing secrets. Argon2id calibration parameters remain an open security-review decision before v1 files exist.
+
+#### Scenario: Accepted and rejected password policy input
+
+- **WHEN** a user chooses a compliant 12–128 character passphrase without requiring symbol or case composition, or chooses a password on the offline common-password blocklist
+- **THEN** the compliant passphrase is accepted with a visible strength indicator and the blocklisted password is rejected before key derivation with actionable policy guidance
+
+#### Scenario: Policy failure does not reveal or weaken secrets
+
+- **WHEN** a password fails length or blocklist validation during creation or change
+- **THEN** the error explains the unmet policy without echoing the password, does not persist a verifier or plaintext key, and leaves any existing file unchanged

@@ -283,3 +283,27 @@ Decision entries are durable evidence. They never authorize Git actions or data 
 - **Planned verification**: Future localization and preference tests for RU/EN first-launch rendering, semantic catalog coverage/plural/date/number formatting, locale switch preserving user content, missing-key fallback, header/Settings sync and reversible display currency, per-profile persistence, label toggle activation once, and cleanup/rejection after logout/switch/close; not created or executed.
 - **Related scenarios**: A12, A18, A22
 - **Supersession**: Resolves OQ-003 and refines DEC-008's per-profile theme/preferences direction.
+
+## DEC-023 — Owner-approved password, calendar, statement, and user-filesystem policies
+
+- **Status**: Accepted for M1 implementation and reconciliation (password/KDF code remains unimplemented)
+- **Origin**: Owner decisions recorded in the 2026-12-26 M1a.1 assignment; resolves OQ-004 and the password-policy portion of OQ-005 while leaving KDF calibration open
+- **Context**: Implementation needs one explicit policy for passwords, time zones, statement columns, and user resources instead of conflicting early options.
+- **Choice**: Passwords use 12–128 characters, no mandatory composition classes, a strength indicator, and an offline common-password blocklist; Argon2id calibration remains pending. Calendar policy uses the current OS time zone automatically, UTC technical timestamps, preserved `YYYY-MM-DD` financial dates, local month boundaries, and rollback detection preventing accidental reopening of closed months or duplicate backups. Statement shows six visible columns—Type, Date, Category, Subcategory, Amount, Comment—with currency selection inside Amount and optional account in row details. User data lives under `%APPDATA%/CheapApp/` on Windows or `$XDG_DATA_HOME/CheapApp/` with `~/.local/share/CheapApp/` fallback, containing `profiles/`, `locales/`, `themes/`, `backups/`, and `config.json`; user themes/locales are declarative JSON with inheritance, semantic keys, auto discovery plus manual reload, preservation of custom files, safe failure for invalid resources, no JavaScript/arbitrary CSS/remote executable assets, profile-scoped active selections, external portable profile paths, and no financial/secret data in global config. A graphical theme editor and `community/` implementation remain outside MVP.
+- **Rationale**: One deterministic policy removes ambiguity before implementation and aligns security, calendar correctness, and filesystem safety.
+- **Consequences**: All consumers must use the shared calendar/money/path primitives; no profile time zone is persisted; invalid resources cannot crash the app; KDF parameter selection still requires calibration evidence.
+- **Affected specs**: `profiles`, `profile-storage`, `statement`, `planning`, `backups`, `personalization`, `domain-foundation`
+- **Related scenarios**: A11, A12, A15, A18, A22; domain-foundation scenarios
+- **Supersession**: Resolves OQ-004 and supersedes conflicting early password/composition options.
+
+## DEC-024 — M1a.1 domain foundation is implemented in Rust with tests
+
+- **Status**: Implemented and tested in the working tree (unstaged/untracked; human review pending)
+- **Origin**: M1a.1 domain-foundation assignment
+- **Context**: Later M1 capabilities need shared exact arithmetic, calendar/time, opaque IDs, and safe user-data paths before feature screens or storage exist.
+- **Choice**: Add `domain::{decimal,currency,money,calendar,ids,error}`, `filesystem`, and `platform::time` modules under `src-tauri/src`, exposing them from `lib.rs` without changing Tauri `run()` or the blank frontend. Use fixed-scale 18-digit `i128` decimals, `currency-policy-v1` minor units (JPY 0, others 2), UTC/local offset contracts, canonical UUID v4 typed IDs, and injected path/time adapters. Direct dependencies are `uuid` 1.30.0 (`v4`) and `time` 0.3.55 (`local-offset`), pinned in `Cargo.lock`.
+- **Rationale**: Reproducible, testable pure Rust primitives prevent floating-point and timezone drift and keep user-resource handling inside safe boundaries.
+- **Consequences**: `cargo test --locked` now runs 39 Rust tests; profile encryption, storage, backups, UI, theme/locale loading, and providers remain unimplemented and all their scenarios remain planned.
+- **Affected specs**: `domain-foundation` (`add-domain-foundation`), consumers `currencies`, `profiles`, `profile-storage`, `backups`, `statement`, `personalization`
+- **Related scenarios**: All `domain-foundation` spec scenarios
+- **Supersession**: Refines DEC-012/DEC-013 arithmetic and DEC-015/DEC-022 personalization foundations.

@@ -2,7 +2,7 @@
 
 This roadmap follows the master specification delivery sequence and separates actual repository status from planned work. Internal sequencing never shrinks the public MVP.
 
-## 1. Current repository status (verified after Phase 7 B0 favicon metadata fix)
+## 1. Current repository status (verified after M1a.1 domain/foundation increment)
 
 | Area | Status | Evidence / limitation |
 |---|---|---|
@@ -12,17 +12,20 @@ This roadmap follows the master specification delivery sequence and separates ac
 | B0 lint | **Implemented and fixed** | `tests/native-smoke.mjs` Node globals fixed in `eslint.config.js`; lint rerun passes |
 | Project foundation docs | **Implemented (Phase 1)** | `README.md`, `CHANGELOG.md`, 7 documents in `openspec/project/` |
 | Memory reconciliation | **Implemented** | Links, Q20, attribution, contrast, security rules, actual completion claims, and Phase 4–7 counts and review wording reconciled |
-| OpenSpec change specifications | **Complete for planning** | All 17 changes populated with 85 required artifacts and strict-validated: 182 requirements and 433 scenarios |
+| OpenSpec change specifications | **Complete for planning** | All 18 changes populated with 90 required artifacts and strict-validated: 196 requirements and 460 scenarios |
 | B01–B05 scenario specs | **Specified; Windows dev/built automation passed** | `specs/desktop-shell/spec.md` and progress log exist; B05 test passes; Windows dev and built native smoke both passed after the favicon fix; real offline launch, human visual review, and Linux pending; owner-reported manual Windows observation recorded separately |
-| M1a–M1e product features | **Specified only; not started** | No M1 code or feature dependencies; all 16 M1 delta specs authored across M1a–M1e, no M1 tests executed |
+| M1a.1 domain/filesystem foundation | **Implemented and unit-tested** | `src-tauri/src/{domain,filesystem,platform}`: exact decimal/currency/money, calendar/time providers and rollback detection, typed UUID v4 IDs, safe user-data layout/resources, external portable profile paths; 39 Rust tests pass; no Tauri commands/UI/storage added |
+| Remaining M1a–M1e product features | **Specified only; not started** | No profiles/storage/encryption/backup/UI/product code or feature dependencies beyond foundation `uuid`/`time`; all 16 original M1 delta specs authored across M1a–M1e, no M1 product tests executed |
 | Native Linux verification | **Blocked / pending host** | Windows host available; Arch Linux and Ubuntu hosts not available |
-| Git publication | **Not authorized** | Branch `main` at `33188cb` tracking `origin/main`; Phase 7 edits and `public/CheapApp-Pocket.svg` are unstaged/untracked; nothing staged, committed, pushed, or archived for Phase 7 |
+| Git publication | **Not authorized** | Branch `main` tracking `origin/main`; previous commit `d49b4a5`; M1a.1 code/dependency/OpenSpec/doc changes are unstaged/untracked; nothing staged, committed, pushed, or archived |
 
 Phase 5 documentation is complete for all 17 populated changes: `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` were authored, and six destination navigation, shared display currency, RU/EN launch localization, Market Data sector eligibility/weighting, Budget Summary coverage, Dashboard Home/share/Support boundary, Statement suggestion behavior, Planning layout/comparison, AI approval/disclosure, Support eligibility, and Data Exchange share-export boundaries were reconciled to `CheapApp-Desktop-r5.1.html`. The selected-period anchor is accepted as DEC-014/IR-002, and OQ-003 is resolved for RU/EN launch localization only. Global `npm run validate:specs` passes 17/17; Phase 5 verification recorded passing typecheck, lint, tests (pre-Phase 6 count: 2 files, 28 tests), frontend build, Rust fmt/check/clippy, zero discovered Rust tests, and static documentation audits (85 artifacts, 182 requirements, 433 scenarios, no requirement body over 500 characters, no broken local Markdown links).
 
 Phase 6 (2026-12-26) repaired the B0 native harness without changing product code. The Windows window guard now counts only the verified owned `Tauri Window` titled `CheapApp`, separately classifies the confirmed `Tao Thread Event Target` runtime helper, preserves all-window diagnostics, rejects unknown/duplicate/ambiguous windows, and revalidates the app handle before each window action. Fixture coverage increased to 30 native tests (36 total with 6 blank-root tests). A fresh release build passed Windows built-mode smoke with Vite stopped and network available. No M1 feature is implemented, no M1 tests exist, and the owner-reported manual Windows blank-window observation remains separate evidence. Earlier Phase 4/5 review packages remain historical snapshots; a new archive is not claimed. Independent AI review is not human review, and a final human review/commit decision is pending.
 
-Phase 7 (2026-12-26) fixed the dev `/favicon.ico` blocker with the approved local Pocket mark (`public/CheapApp-Pocket.svg` linked from `index.html`) and redirected npm's wrapper tool cache to a separate isolated tooling directory while preserving application-state snapshots. Windows dev smoke then passed with exit 0, zero console errors, process/port cleanup, and isolated state unchanged; Windows built smoke also re-passed after a fresh release build. Real offline launch, human visual review, and Linux native checks remain pending; M1 remains unauthorized and unimplemented.
+Phase 7 (2026-12-26) fixed the dev `/favicon.ico` blocker with the approved local Pocket mark (`public/CheapApp-Pocket.svg` linked from `index.html`) and redirected npm's wrapper tool cache to a separate isolated tooling directory while preserving application-state snapshots. Windows dev smoke then passed with exit 0, zero console errors, process/port cleanup, and isolated state unchanged; Windows built smoke also re-passed after a fresh release build. Real offline launch, human visual review, and Linux native checks remain pending.
+
+M1a.1 (2026-12-26) implemented the pure Rust domain/filesystem foundation (`domain::{decimal,currency,money,calendar,ids,error}`, `filesystem`, `platform::time`) with 39 passing unit tests, added pinned `uuid 1.30.0`/`time 0.3.55` dependencies, created `add-domain-foundation`, appended policy requirements to six consumer specs, and reconciled DEC-023/DEC-024 across current docs. Current strict validation passes 18/18 (90 required artifacts, 196 requirements, 460 scenarios). No Tauri commands, UI, encryption/storage, backups, providers, or product features were added; all product implementation and scenario tests remain pending.
 
 ## 2. Milestone dependencies
 
@@ -58,7 +61,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 
 - Clean setup via `npm ci`; lockfiles committed.
 - `npm run typecheck`, `npm test`, `npm run lint`, and `npm run build` pass with recorded outcomes.
-- Rust format/check/clippy outcomes recorded; zero discovered Rust tests stated honestly if applicable.
+- Rust format/check/clippy outcomes recorded; M1a.1 added 39 passing Rust unit tests; product-capability tests remain planned.
 - Native dev shell and built binary smoke recorded per target; Windows host record, Arch/Ubuntu pending until run.
 - No template demo content, no feature UI, no profile creation, no remote assets, no live provider requests.
 - Documentation, memory, and change specs are substantive and validated; placeholders are not reported complete.
@@ -73,7 +76,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 
 **Deliverables**:
 
-- Pure Rust domain primitives for money/precision, dates/periods, stable IDs, validation.
+- Pure Rust domain primitives for money/precision, dates/periods, stable IDs, validation, and user filesystem/resource safety (`add-domain-foundation` implemented with 39 passing unit tests; no Tauri commands/UI).
 - Portable encrypted profile container direction (Argon2id KEK, random DEK, XChaCha20-Poly1305, pinned version mapping, defensive read, safe replacement, migration/rollback, concurrent-writer detection).
 - Profile create/select/open/switch/manual exit; password required on every reopen; no idle or OS-lock logout (Q12); UI cleared on switch; failed unlock reveals nothing.
 - Optional monthly encrypted backups, last three calendar months, verify before prune, never delete manual copies, restore safety.
@@ -81,7 +84,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 
 **Required coverage**: A15, A16, A18 plus interruption, stale writer, unusual filename, cross-OS move, password-change failure, backup storage failure, moved/missing folder, restore verification.
 
-**Open decisions**: OQ-001, OQ-004, OQ-005, OQ-006, OQ-008.
+**Open decisions**: OQ-001, OQ-005 KDF calibration (password policy resolved by DEC-023), OQ-006, OQ-008; OQ-004 calendar/time policy resolved by DEC-023.
 
 **Readiness criteria**: approved-and-complete delta specs/design/tasks/progress; encryption specialist review and interoperability fixtures; password/KDF calibration frozen; tests planned for normal/failure/boundary paths; memory and traceability updated with actual evidence only.
 
@@ -117,7 +120,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 
 **Specification status**: `add-planning` and `add-budget-summary` are authored and strict-validated (no code or executed tests), including shared pending-conversion and aggregate-rounding consumer contracts, accepted anchor DEC-014, and Phase 4/5 review corrections. **Required coverage**: A05–A10 plus zero-denominator, incomplete history, closed-month correction/closure neutrality, over-allocation, independent copied plans, missing comparison data, and pending-input coverage cases.
 
-**Open decisions**: OQ-004, coverage display precision, and credit-account selection review; DEC-014/IR-002 is accepted and resolved.
+**Open decisions**: coverage display precision and credit-account selection review; OQ-004 calendar/time policy is resolved by DEC-023, and DEC-014/IR-002 is accepted and resolved.
 
 **Readiness criteria**: complete delta specs and designs; no money transfer or account mutation; deterministic allocation rule verified (displayed total equals distributable); closure neutrality and intentional closed-month actions verified; coverage dependency cases observable; zero/incomplete states observable; tests planned and later executed.
 
@@ -169,7 +172,7 @@ Each milestone depends on verified behavior from prior slices. Design tokens and
 | Milestone | Open decisions |
 |---|---|
 | Pre-release | OQ-001 license; OQ-002 release identity/signing (OQ-003 resolved as RU/EN launch locales) |
-| M1a | OQ-004 time zone; OQ-005 password policy/KDF; OQ-006 encryption review; OQ-008 backup path portability |
+| M1a | OQ-005 KDF calibration only (password policy resolved by DEC-023); OQ-006 encryption review; OQ-008 backup path portability (calendar/time policy resolved by DEC-023) |
 | M1b | OQ-012 edit/undo limits |
 | M1c | None additional (Q01–Q03, Q10 and DEC-014/IR-002 resolved) |
 | M1d | OQ-009 provider legal/coverage; OQ-010 crypto identities/roster; OQ-011 bond conventions |
