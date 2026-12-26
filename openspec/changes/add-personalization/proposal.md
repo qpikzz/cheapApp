@@ -29,7 +29,7 @@ CheapApp needs a fixed, predictable desktop shell across profiles while still of
 
 ## Dependencies
 
-- Owner decisions Q15 and Q16; acceptance example A22; Phase 5 R5.1 reference and approved Pocket mark kept outside the repository unless explicitly imported.
+- Owner decisions Q15 and Q16; acceptance example A22; Phase 5 R5.1 reference and approved Pocket mark, imported as the local B0 favicon at `public/CheapApp-Pocket.svg` with explicit owner authorization on 2026-12-26.
 - `add-profiles` and `add-profile-storage` for profile sessions, preference encryption, and isolated profiles.
 - `add-dashboard` for Home block composition and the share-control/support-row geometry contract.
 - `add-ai-assistant` for AI Chat's conversation sidebar exception.

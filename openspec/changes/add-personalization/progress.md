@@ -16,7 +16,7 @@ All required change artifacts are authored and per-change strict validation pass
 - Defined five simultaneously available theme directions: Light, Dark, Y2K, Premium, and Cosmos, with required tokens; custom accent swatches/HEX/derived shades/contrast validation/reset only for Light and Dark; header toggle mapping; reduced motion; and profile-scoped persistence.
 - Defined launch localization for Russian and English, semantic keys, locale-aware dates/numbers/currencies/errors/keyboard hints/plurals, immediate switching while preserving user text, safe missing-key fallback, and the single shared profile display-currency preference used by header and Settings.
 - Defined accessibility and responsive behavior down to the existing 720x480 minimum, logical focus, non-color cues, zoom, reduced motion, grouped Settings information architecture, and transient overlay cleanup.
-- Kept the approved Pocket mark external unless explicit asset-import approval is granted; no prototype code, sample data, copy, or assets were copied into the repository.
+- Kept the approved Pocket mark external during Phase 5 unless explicit asset-import approval is granted; no prototype code, sample data, copy, or assets were copied into the repository. Phase 7 (2026-12-26) later imported only the owner-approved `CheapApp-Pocket.svg` byte-identically as the B0 favicon at `public/CheapApp-Pocket.svg`.
 
 ## Files changed in this step
 

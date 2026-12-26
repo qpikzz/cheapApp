@@ -16,12 +16,12 @@ Personalization owns the fixed shell and visual/localization preferences after P
 
 - No layout customization, theme editor, additional launch locales, remote assets, or prototype data dependency.
 - No financial calculations, currency conversion, or profile-encryption changes; owning capabilities supply values and persistence.
-- No application implementation or copied prototype code, CSS, HTML, sample data, or mark at this stage.
+- No application implementation or copied prototype code, CSS, HTML, sample data, or in-app mark at this stage; the only imported mark is the approved B0 favicon asset.
 
 ## Decisions
 
 - **Shell and navigation**: A fixed left sidebar lists Home, Statement, Accounts, Planning, AI Chat, and Settings. It has expanded and compact states (approximately 224px and 74px) with accessible collapse/expand controls. The header holds display-currency and theme controls and never contains a global add-action. AI Chat substitutes a profile-scoped conversation list, New chat action, and Back control for the section sidebar; that exception belongs to AI Chat behavior while Personalization supplies the shell frame.
-- **Pocket mark**: The approved `CheapApp-Pocket.svg` remains outside the repository unless the owner explicitly requests import. When imported, it is stored as a local required application asset and rendered with one theme-aware fill (`--color-accent` or dedicated mark token), never multiple hard-coded fills or remote URLs.
+- **Pocket mark**: After explicit owner authorization, the approved `CheapApp-Pocket.svg` is imported as the local B0 favicon asset at `public/CheapApp-Pocket.svg`. For future in-app rendering it remains a required local asset rendered with one theme-aware fill (`--color-accent` or dedicated mark token), never multiple hard-coded fills or remote URLs.
 - **Layout hierarchy**: Home uses generous spacing and one primary composition; Statement is dense and full-workspace; Accounts, Planning, AI Chat, and Settings use R5.1's grouping and scroll regions. Desktop R5.1 styles are the visual reference, not a pixel-copy mandate. The prototype's 920px fixed minimum is narrower than CheapApp's 720x480 window minimum; this is an engineering adaptation, not an owner-conflict, so the production layout must support 720px without page-wide scrolling and keep tables dense via internal horizontal or responsive scrolling.
 - **Engineering-default breakpoints**: Define stage tokens at `>= 1280px` (wide), `1110-1279px` (standard), `920-1109px` (compact), and `720-919px` (minimum). The sidebar may default to compact below 920px while retaining a manual toggle within the profile's stored preference. These breakpoints are reversible defaults and will be checked against the real six-screen UI.
 - **Semantic token architecture**: Components use semantic CSS custom properties only. Each theme supplies `--color-bg`, surfaces, borders, text, accent, focus, selection, status backgrounds, chart series, heatmap states, overlay, shape, and ornament tokens from `design-system.md`. Theme-specific typography and ornament cannot lower minimum sizes, tabular numeral readability, contrast targets, or reduced-motion behavior.
@@ -80,7 +80,7 @@ Preferences invalidate rendering, not financial projections. Supporting capabili
 
 - **OQ-003 UI locales**: Resolved for Russian and English at launch by the Phase 5 owner direction; additional locales remain post-MVP/future.
 - **OQ-004 profile calendar and time-zone**: Formatting locale does not define close boundaries; planning/profile owners retain this open item.
-- **Pocket mark import**: Source stays outside the repository until explicit owner request; no runtime import from an external path is permitted.
+- **Pocket mark import**: The owner authorized importing the approved `CheapApp-Pocket.svg` as the B0 favicon on 2026-12-26 at `public/CheapApp-Pocket.svg`; runtime rendering uses the local asset and never imports from an external path or remote URL.
 - **Breakpoint and contrast defaults**: The stage tokens, compact sidebar threshold, and custom accent derivation are engineering defaults requiring implementation verification and contrast checks.
 - **XLSX/PNG local rendering**: Personalization supplies theme tokens but does not own export composition; exports use their fixed own surfaces and allowlists.
 

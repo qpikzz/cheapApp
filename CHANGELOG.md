@@ -23,6 +23,7 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - Native smoke helper library initially with 22 synthetic fixture tests, now 30 covering owned loopback target selection, exact run-mode origins, ambiguity rejection, process ownership, owned app-window selection with verified runtime-helper classification, unknown/duplicate window and changed-handle rejection, normal and abnormal exit handling, mode-separated output, and repository-output refusal.
 - Phase 5 R5.1 specification reconciliation for six fixed destinations, collapsible navigation, five themes, RU/EN launch localization, synchronized preferences, Statement suggestions/comment history, Planning allocation/charts/support slot, verified equity classification/weighting, Home Share/Support geometry and sanitized local PNG, ten-switch AI permissions/chat shell, and voluntary support eligibility/destination safety.
 - Phase 6 B0 documentation reconciliation: recorded the Windows runtime-helper window finding, built-mode native smoke result, dev-mode `/favicon.ico` blocker, read-only external master-spec reference, and the proposed `136px` hidden-Support standalone Share default.
+- Phase 7 B0 favicon metadata fix: imported the approved `CheapApp-Pocket.svg` from the local Phase 5 R5.1 reference archive into `public/CheapApp-Pocket.svg` and linked it from `index.html` as the local SVG favicon, clearing the default `/favicon.ico` 404.
 
 ### Changed
 
@@ -32,6 +33,7 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - Reconciled phase status and memory language so independent AI reviews of ZIP snapshots are not described as human sign-off or commit-bound approval; owner-reported manual Windows observation remains separate from automated native evidence.
 - Hardened native smoke scripts with isolated loopback debugging endpoints, owned process and single-window checks, per-mode private evidence outside the repository, isolated application state, and explicit dev/built exit reporting.
 - Phase 6 narrowed the Windows window guard to exclude only the verified owned `Tao Thread Event Target` runtime helper while preserving all-window diagnostics, added app-handle revalidation before every window action, and included failed resource URLs in console error diagnostics.
+- Phase 7 redirected npm's wrapper tool cache to a separate isolated tooling directory during native smoke so npm logs and update checks are not misattributed to CheapApp application state; the application-data snapshots remain enforced.
 - Corrected design-system strong-border contrast values and R5.1 ownership phrase, and extended `.gitignore` for secrets, profiles, backups, evidence, build outputs, and user application data.
 - Corrected roadmap Home Support/Share placement wording: Home service actions are horizontal beside the Share square, Planning uses vertically stacked actions in its adjacent slot, and hidden Support proposes `136px` as a responsive Share default rather than fixed policy.
 
@@ -40,10 +42,11 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - ESLint configuration now declares Node.js globals for `tests/native-smoke.mjs`, fixing the previously reported `no-undef` errors.
 - Native smoke verification no longer accepts unrelated or ambiguous debugging targets, discards nonzero/terminated exits, reuses a shared report path, or writes evidence inside the repository.
 - Windows native smoke no longer miscounts the valid owned `Tao Thread Event Target` helper as a second application window; built-mode verification passes after a fresh release build with zero console errors and clean exit.
-- Dev native smoke now reports the failing resource URL for console errors, exposing the two `/favicon.ico` 404 responses that block dev-mode verification.
+- Dev native smoke now reports the failing resource URL for console errors, exposing the two `/favicon.ico` 404 responses that previously blocked dev-mode verification.
+- Windows dev native smoke now completes cleanly with the local approved favicon asset, zero console errors, confirmed process/port cleanup, and isolated application state unchanged; built smoke also re-passed with the fresh release binary.
 
 ### Pending (not completed)
 
-- Windows built-mode automated smoke passed on 2026-12-26 with Vite stopped and network available. Windows dev-mode smoke is blocked on two `/favicon.ico` 404 console errors and did not reach close/exit; real offline launch, Linux (Arch/Ubuntu) native checks, and full per-target evidence remain pending. The owner-reported manual Windows blank-window observation is recorded separately from automated harness evidence.
+- Windows dev- and built-mode automated smoke passed on 2026-12-26 (dev wrapper exit status remains unverified by design; built exit code 0 verified). Real offline launch, human visual review, Linux (Arch/Ubuntu) native checks, and full per-target evidence remain pending. The owner-reported manual Windows blank-window observation is recorded separately from automated harness evidence.
 - All M1 product implementation and tests remain unstarted. The 17 change specs are planned/specified documentation only.
 - Open product policy OQ-001, OQ-002, and OQ-004–OQ-015 remain open as recorded in `openspec/memory/known-issues.md`; OQ-003 is resolved as RU/EN launch localization. None blocks B0.

@@ -4,7 +4,7 @@ All tasks are planned M1a foundation or M1e completion work and remain unchecked
 
 ## 1. Fixed shell and responsive layout
 
-- [ ] 1.1 Implement the fixed six-destination shell, collapsible expanded/compact navigation, header display-currency and theme controls, single-fill Pocket mark (after explicit import approval), and no global add action; verify fixed order and accessible collapse/expand controls.
+- [ ] 1.1 Implement the fixed six-destination shell, collapsible expanded/compact navigation, header display-currency and theme controls, single-fill Pocket mark from the local `public/CheapApp-Pocket.svg` asset, and no global add action; verify fixed order and accessible collapse/expand controls.
 - [ ] 1.2 Implement AI Chat's navigation replacement with conversation list, New chat, Back, and header title using the AI Chat frame contract; verify Back restores the invoking destination and focus.
 - [ ] 1.3 Implement R5.1 desktop hierarchy and responsive breakpoints down to 720x480 with bounded table scrolling, wrapped long values, and stable focus; verify no page-wide horizontal overflow at minimum, standard, wide, zoomed, and long-content cases.
 - [ ] 1.4 Verify Home generosity, dense Statement workspace, and grouped Settings do not introduce layout customization or prototype data dependencies.

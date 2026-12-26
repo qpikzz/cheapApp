@@ -301,6 +301,7 @@ function createIsolatedEnvironment() {
     cache: path.join(root, "cache"),
     webview2: path.join(root, "webview2"),
     temp: path.join(root, "tmp"),
+    npmCache: path.join(root, "tooling", "npm-cache"),
   };
   for (const directory of Object.values(dirs)) {
     mkdirSync(directory, { recursive: true });
@@ -318,6 +319,7 @@ function createIsolatedEnvironment() {
       WEBVIEW2_USER_DATA_FOLDER: dirs.webview2,
       TEMP: dirs.temp,
       TMP: dirs.temp,
+      npm_config_cache: dirs.npmCache,
     },
   };
 }

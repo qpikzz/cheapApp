@@ -2,12 +2,12 @@
 
 - **Change ID**: `bootstrap-desktop-shell`
 - **Phase**: `in progress`
-- **Timestamp**: `2026-12-26T19:53:21+05:00`
-- **Objective**: Keep the B0 delta specification and native verification evidence honest; Phase 6 repaired the Windows window guard and recorded the resulting built-mode pass and dev-mode blocker.
+- **Timestamp**: `2026-12-26T20:10:40+05:00`
+- **Objective**: Keep the B0 delta specification and native verification evidence honest; Phase 7 added the approved local Pocket favicon metadata fix, removed the Windows dev `/favicon.ico` blocker, and recorded passing Windows dev and built smoke evidence.
 
 ## Last verified result
 
-`npm run validate:specs` reported `✓ change/bootstrap-desktop-shell` and passed strict validation for this change on 2026-12-25. Native launch, resize, close, and built-binary checks have NOT been executed on any host. The B0 shell and tooling remain implemented, while the native evidence required by B01–B04 is pending.
+`npm run validate:specs` passed 17/17 (`Totals: 17 passed, 0 failed (17 items)`) on 2026-12-26. B0 frontend/unit/compile checks passed, and Windows dev and built native smoke both passed with zero console errors. Real offline launch, human visual review, and Arch Linux/Ubuntu native checks remain pending (`4.2`–`4.5`, `5.4`).
 
 ## Work completed
 
@@ -117,7 +117,7 @@ Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/
 - `npm run tauri build -- --no-bundle` — passed on 2026-12-26 and built a fresh `src-tauri/target/release/cheapapp.exe`.
 - `node tests/native-smoke.mjs --mode built --out $env:TEMP\cheapapp-phase6-after-built2` — passed (exit 0). Report: mode `built`, origin `http://tauri.localhost`, one owned `Tauri Window` titled `CheapApp` (handle 7669680), 4 top-level windows (2 visible/2 hidden; app 1, helper 1, unknown 0, pending-title 0), initial viewport 1100×720, resized viewport 884×611, minimize/restore retained the same handle, blank DOM mount, zero console errors/warnings, normal exit code 0/no signal, `nativeProcessExited: true`, `remainingOwnedProcesses: []`, `viteStoppedBeforeLaunch: true`, `isolatedTest.appStateUnchanged: true`, `realAppDataUnchanged: true`, and `offlineLaunch.verified: false` with the manual-check reason.
 - `node tests/native-smoke.mjs --mode dev --out $env:TEMP\cheapapp-phase6-after-dev2` — failed (exit 1) after window selection, DOM mount, resize, minimize, restore, and handle revalidation: `Console errors detected during dev shell run: two log.network errors: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:1420/favicon.ico).` Dev close/exit was not reached. No leftover CheapApp process or port 1420 listener remained.
-- The dev `/favicon.ico` 404 is a real open blocker (GAP-008). No product-code fix or console-filtering workaround was applied because Phase 6 scope authorized test code and directly related documentation only; `index.html` is unchanged.
+- At the end of Phase 6 the dev `/favicon.ico` 404 was a real open blocker (GAP-008), resolved in Phase 7 below. No product-code fix or console-filtering workaround was applied during Phase 6 because that scope authorized test code and directly related documentation only; `index.html` was unchanged at that time.
 
 ### Documentation reconciliation and static audit
 
@@ -129,4 +129,39 @@ Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/
 
 - Task evidence updated for `3.2` and `3.5`; `5.1`–`5.3` checked after the inspection/validation/reconciliation above. `4.1`–`4.5` and `5.4` remain unchecked because Windows dev close/exit, real offline launch, Linux hosts, and human review are still pending.
 - Skipped/unavailable: real offline launch (requires manual network disable/human observation), Arch Linux and Ubuntu native checks (hosts unavailable), human visual review of minimize/restore, and actual Rust unit tests (none exist). Owner-reported manual Windows blank-window observation remains separate and unchanged.
-- Git and review state: branch `main` at `56957c1` tracking `origin/main`; all Phase 6 harness and documentation edits are unstaged, nothing was staged, committed, pushed, archived, or published. Stop for human review of the Phase 6 diff/report and a decision on whether a B0 shell favicon/metadata fix is authorized.
+- Git and review state at the end of Phase 6: branch `main` at `56957c1` tracking `origin/main`; all Phase 6 harness and documentation edits were unstaged, nothing was staged, committed, pushed, archived, or published. The Phase 6 work was later committed as `33188cb`; Phase 7 current Git state is recorded below.
+
+## Phase 7 B0 favicon metadata fix and Windows dev unblock (2026-12-26)
+
+### Scope and asset provenance
+
+- The owner explicitly authorized a minimal B0 favicon/metadata fix using the approved CheapApp Pocket logo if available, without suppressing console errors, weakening verification checks, or implementing M1.
+- The approved `CheapApp-Pocket.svg` (214 bytes, 512×512 viewBox `0 0 64 64`, single fill `#007676`, no scripts or remote references) was extracted from the local ignored reference archive `openspec/CheapApp-Phase-5-r5.1.zip` and stored at `public/CheapApp-Pocket.svg`.
+- SHA-256 of both the archive member and the stored asset is `3e10afcf4a7df2c5153394d045a23c2b30b1a9adf415a6009a7cf84a7cd990aa`; the files are byte-identical.
+- `index.html` now declares `<link rel="icon" type="image/svg+xml" href="/CheapApp-Pocket.svg" />`. Vite serves the asset in dev and copies it to `dist/CheapApp-Pocket.svg` with the link preserved in `dist/index.html`.
+
+### Harness isolation follow-up
+
+- After the favicon fix, the first Windows dev smoke run (`$env:TEMP\cheapapp-favicon-dev`) completed window/DOM/resize/minimize/restore/close and closed the dev server, then failed at the final isolated-state assertion with `isolated CheapApp application state changed unexpectedly: localAppData changed`.
+- A diagnostic probe showed the only changes under isolated `LOCALAPPDATA` were npm wrapper tooling files: `npm-cache/_logs/*-debug-0.log` and `npm-cache/_update-notifier-last-checked`; no CheapApp application-data path changed.
+- `tests/native-smoke.mjs` now creates an isolated `tooling/npm-cache` directory under the run root and sets `npm_config_cache` to it. The monitored application-state snapshots (`appData`, `localAppData`, `config`, `data`, `cache`) remain unchanged and still fail closed on any application-state difference. This redirects tool noise; it does not filter console errors or weaken the state check.
+
+### After-fix verification
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed (`eslint . --max-warnings 0`).
+- `npm test` — passed: 2 files, 36 tests (6 blank-root + 30 native-smoke fixtures).
+- `npm run build` — passed: strict typecheck plus Vite production build (16 modules transformed); `dist/index.html` contains the favicon link and `dist/CheapApp-Pocket.svg` is present.
+- `npm run validate:specs` — passed: `Totals: 17 passed, 0 failed (17 items)`.
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --check`, `cargo check --manifest-path src-tauri/Cargo.toml --locked`, and `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features --locked -- -D warnings` — passed; `cargo test --manifest-path src-tauri/Cargo.toml --locked` discovered 0 tests (expected for the B0 shell).
+- `npm run tauri build -- --no-bundle` — passed and built a fresh `src-tauri/target/release/cheapapp.exe` (3m 41s).
+- `node tests/native-smoke.mjs --mode dev --out $env:TEMP\cheapapp-favicon-dev2` — passed (exit 0). Report: `mode: dev`, origin `http://127.0.0.1:1420`, one owned `Tauri Window` titled `CheapApp` (handle 3147662) plus one verified `Tao Thread Event Target` helper; 4 top-level windows (2 visible/2 hidden; app 1, helper 1, unknown 0, pending-title 0); initial viewport 1100×720 resized to 884×611 with minimize/restore on the same handle; blank DOM with zero interactive elements and only local resource origin; zero console errors and zero console warnings; page screenshots are a uniform `#ececec`; close confirmed `nativeProcessExited: true`, `remainingOwnedProcesses: []`, `devServerClosed: true`, wrapper exit code 0/no signal (native exit status marked unverified by design), and isolated/report checks show `appStateUnchanged: true`, `realAppDataUnchanged: true`.
+- `node tests/native-smoke.mjs --mode built --out $env:TEMP\cheapapp-favicon-built` — passed (exit 0). Report: `mode: built`, origin `http://tauri.localhost`, one owned `Tauri Window` titled `CheapApp` (handle 7931824) plus one verified runtime helper; 4 top-level windows (2 visible/2 hidden; app 1, helper 1, unknown 0, pending-title 0); initial viewport 1100×720 resized to 884×611 with minimize/restore on the same handle; blank DOM with zero interactive elements and built-only resource origin; zero console errors and zero console warnings; page screenshots are a uniform `#ececec`; close produced verified normal exit code 0/no signal, no remaining owned processes, `viteStoppedBeforeLaunch: true`, `isolatedTest.appStateUnchanged: true`, `realAppDataUnchanged: true`, and `offlineLaunch.verified: false` (manual check remains required).
+- Post-run cleanup check: no remaining CheapApp processes and no listener on port 1420. The prior two `/favicon.ico` 404 console errors no longer occur; no console filtering or check weakening was added.
+
+### Documentation, tasks, and current Git state
+
+- Updated `README.md`, `CHANGELOG.md`, `tests/native/README.md`, `openspec/project/{design-system.md,roadmap.md,traceability.md,tech-stack.md,architecture.md}`, `openspec/changes/add-personalization/{design.md,proposal.md,tasks.md,progress.md}`, `openspec/memory/{index.md,decisions.md,known-issues.md,lessons.md}`, and the B0 design/tasks/progress artifacts.
+- Final post-edit audit: 124 Markdown files; 17 populated changes; 85 required artifacts; 182 requirements; 433 scenarios; maximum requirement body 497 characters; no missing artifact/scenario, malformed task line, Cyrillic character, or broken local Markdown link; task counts 16 checked and 389 unchecked; `npm run validate:specs` passed 17/17.
+- `4.1` is now checked based on the dev-mode Windows run above; `4.2`–`4.5` and `5.4` remain unchecked for offline observation, Linux hosts, human visual review, and final human approval.
+- Current Git state: branch `main` at `33188cb` tracking `origin/main`; Phase 7 edits and the new `public/CheapApp-Pocket.svg` are unstaged/untracked. Nothing was staged, committed, pushed, archived, or published. Stop for human review of the Phase 7 diff/report and proposed commit summary.

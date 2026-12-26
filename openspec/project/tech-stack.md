@@ -43,25 +43,25 @@ Manifest ranges in `package.json` are caret/tilde ranges for ordinary dependenci
 
 ### Observed verification results on the B0 host
 
-The following actual results were observed on the B0 host (Phase 1–Phase 6 B0 verification on 2026-12-25/26):
+The following actual results were observed on the B0 host (Phase 1–Phase 7 B0 verification on 2026-12-25/26):
 
 | Command | Result | Notes |
 |---|---|---|
-| `npm run typecheck` | Passed (exit 0) | Strict TypeScript checks for app and tooling configs; rerun after Phase 6 harness edits |
-| `npm test` | Passed (2 files, 36 tests) | Vitest + jsdom blank-root suite (6) plus native smoke helper fixtures (30); rerun after Phase 6 harness edits |
-| `npm run build` | Passed (exit 0) | Strict typecheck + Vite production build; rerun in Phase 6 |
-| `npm run tauri build -- --no-bundle` | Passed (exit 0) | Fresh Windows release binary built on 2026-12-26 in Phase 6 |
+| `npm run typecheck` | Passed (exit 0) | Strict TypeScript checks for app and tooling configs; rerun after Phase 7 edits |
+| `npm test` | Passed (2 files, 36 tests) | Vitest + jsdom blank-root suite (6) plus native smoke helper fixtures (30); rerun after Phase 7 edits |
+| `npm run build` | Passed (exit 0) | Strict typecheck + Vite production build; `dist/CheapApp-Pocket.svg` copied and favicon link preserved; rerun in Phase 7 |
+| `npm run tauri build -- --no-bundle` | Passed (exit 0) | Fresh Windows release binary built on 2026-12-26 in Phase 7 (3m 41s) |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Passed (exit 0) | Rust formatting |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | Passed (exit 0) | Rust shell compiles |
 | `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` | Passed (exit 0) | No warnings in shell |
 | `cargo test --manifest-path src-tauri/Cargo.toml` | Zero tests discovered | Expected for B0 shell entry point; not Rust test coverage |
-| `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js`; rerun after Phase 6 harness edits |
+| `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js`; rerun after Phase 7 harness edits |
 | `npm run validate:specs` | 17 passed, 0 failed | Strict validation passes for all 17 populated proposed changes (85 artifacts, 182 requirements, 433 scenarios); no placeholder remains |
 | Owner-reported manual launch | Reported observed on Windows | Project owner reported manually launching and observing the expected blank window; not automated native/built/offline/resize/close/Linux evidence |
-| Windows built native smoke | Passed automated (exit 0) on 2026-12-26 | Fresh release binary; Vite stopped; network available; one owned app window plus one verified runtime helper, DOM mount, resize/minimize/restore, close, normal exit 0, no leftover owned process, isolated state unchanged, zero console errors; real offline launch not verified |
-| Windows dev native smoke | Failed automated (exit 1) on 2026-12-26 | After window guard/DOM/resize/minimize/restore checks, failed closed on two `/favicon.ico` 404 console errors; dev close/exit not verified |
+| Windows built native smoke | Passed automated (exit 0) on 2026-12-26 | Fresh release binary rebuilt in Phase 7 with approved local favicon; Vite stopped; network available; one owned app window plus one verified runtime helper, DOM mount, resize/minimize/restore, close, normal exit 0, no leftover owned process, isolated state unchanged, zero console errors; real offline launch not verified |
+| Windows dev native smoke | Passed automated (exit 0) on 2026-12-26 | After approved favicon metadata fix and npm tool-cache isolation: window guard/DOM/resize/minimize/restore/close, zero console errors, processes gone, dev server closed, isolated state unchanged; dev wrapper exit marked unverified by design |
 
-Native window launch, resize, close, and built-binary smoke verification are documented as a procedure under `tests/native/README.md`. Windows built-mode automated smoke passed with network available; Windows dev-mode is blocked by the favicon 404, and real offline startup, Linux builds/launches, and the owner's reported manual observation remain separate evidence. Arch Linux and Ubuntu hosts are unavailable. DOM tests and synthetic fixtures do not prove native window behavior by themselves.
+Native window launch, resize, close, and built-binary smoke verification are documented as a procedure under `tests/native/README.md`. Windows built-mode and dev-mode automated smoke passed with network available and zero console errors; real offline startup, human visual review, Linux builds/launches, and the owner's reported manual observation remain separate evidence. Arch Linux and Ubuntu hosts are unavailable. DOM tests and synthetic fixtures do not prove native window behavior by themselves.
 
 ## 3. Why this stack (B0 engineering defaults)
 
