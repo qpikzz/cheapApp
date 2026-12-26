@@ -145,7 +145,7 @@ Theme-specific decoration must not sit behind dense numerals, reduce contrast, o
 
 - Support is an optional, themed, non-blocking, voluntary placement with no paid feature gates or forced prompt. Its services/actions/destinations are owned by `add-support`; no real payment destination URL may be invented, and unresolved recipient URLs remain open review items.
 - One **quiet square Share button** sits beside the optional Support banner. The Share button's side equals the rendered banner height, including localized/expanded banner content, and both sides stay equal as content or layout changes. The entire square opens the Share preview; there is no nested action inside the square.
-- When Support is hidden, the Share button remains available and the row reflows without preserving an empty placeholder for the absent banner. Home owns the composition; Dashboard owns the preview content/clearing; Data Exchange owns PNG encoding/save; Personalization supplies theme tokens only where approved.
+- When Support is hidden, the Share button remains available and the row reflows without preserving an empty placeholder for the absent banner. For this standalone state, propose the R5.1 reference's `136px` Share square as a responsive default rather than a fixed policy. Home owns the composition; Dashboard owns the preview content/clearing; Data Exchange owns PNG encoding/save; Personalization supplies theme tokens only where approved.
 - Support reminders can be disabled in Settings through a simple user-initiated confirmation. The preference is respected in every placement; disabling reminders does not imply any payment/subscription state.
 
 ### 7.2 Planning Support placement

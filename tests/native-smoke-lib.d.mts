@@ -2,6 +2,63 @@ export type SmokeMode = "dev" | "built";
 
 export declare const RUN_MODE_ORIGINS: Readonly<Record<SmokeMode, string>>;
 
+export interface RuntimeHelperSignature {
+  className: string;
+  title: string;
+  ownerHandle: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  style: number;
+  exStyle: number;
+}
+
+export declare const RUNTIME_HELPER_SIGNATURE: Readonly<RuntimeHelperSignature>;
+
+export interface NativeWindowRecord {
+  handle: number;
+  processId: number;
+  visible: boolean;
+  title: string;
+  className: string;
+  ownerHandle: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  style: number;
+  exStyle: number;
+  showCommand: number;
+}
+
+export interface WindowSelectionDiagnostics {
+  totalWindowCount: number;
+  visibleWindowCount: number;
+  hiddenWindowCount: number;
+  appWindowCount: number;
+  helperWindowCount: number;
+  unknownWindowCount: number;
+  pendingTitleWindowCount: number;
+  windows: NativeWindowRecord[];
+}
+
+export interface WindowSelectionSuccess {
+  ok: true;
+  window: NativeWindowRecord;
+  helpers: NativeWindowRecord[];
+  diagnostics: WindowSelectionDiagnostics;
+}
+
+export interface WindowSelectionFailure {
+  ok: false;
+  code: string;
+  message: string;
+  diagnostics: WindowSelectionDiagnostics;
+}
+
+export type WindowSelection = WindowSelectionSuccess | WindowSelectionFailure;
+
 export interface ExitInfo {
   code?: number | null;
   signal?: string | null;
@@ -74,6 +131,11 @@ export declare function isTcpPortOpen(
   host?: string,
   timeoutMs?: number,
 ): Promise<boolean>;
+export declare function selectOwnedAppWindow(
+  rawWindows: unknown,
+  expectedPid: number,
+  expectedHandle?: number | null,
+): WindowSelection;
 export declare function selectSinglePageTarget(
   rawTargets: unknown,
   expectedOrigin: string,

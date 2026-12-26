@@ -121,11 +121,11 @@ The native smoke automation SHALL select an unused loopback debugging port per r
 
 ### Requirement: Owned process and single-window guards
 
-The native smoke automation SHALL establish app ownership from the spawned launcher process or its descendants, never by choosing the first process by name. It MUST require exactly one visible top-level app window titled `CheapApp` owned by the test process, apply equivalent guards in dev and built modes, and fail closed when ownership is unproven.
+The native smoke automation SHALL derive app ownership from the spawned launcher process or its descendants, never by choosing a process name. It MUST require exactly one visible top-level `CheapApp` app window owned by the test process, exclude only the verified owned Windows WebView2 runtime helper signature, revalidate its handle before every window action, use equivalent dev and built guards, and fail closed on unknown windows, duplicate helpers, changed handles, or unproven ownership.
 
 #### Scenario: Multiple owned processes or windows fail
 
-- **WHEN** the spawned process tree exposes more than one owned `cheapapp` process or the owned process has more than one visible top-level window
+- **WHEN** the spawned process tree exposes more than one owned `cheapapp` process, more than one app window, an unknown visible window, or duplicate runtime helpers
 - **THEN** verification fails before CDP interaction with the shell
 
 #### Scenario: Ownership ambiguity fails immediately

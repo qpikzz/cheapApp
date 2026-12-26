@@ -23,6 +23,7 @@ import {
   normalizePort,
   resolveRunOutputPaths,
   selectDebugPort,
+  selectOwnedAppWindow,
   waitForDebugTarget,
   waitForOwnedCheapAppPid,
   writeJsonReport,
@@ -73,7 +74,7 @@ function requireWindows(label) {
   }
 }
 
-function runWindowAction(processId, action, width, height) {
+function invokeWindowHelper(processId, action, options = {}) {
   const args = [
     "-NoProfile",
     "-NonInteractive",
@@ -86,11 +87,14 @@ function runWindowAction(processId, action, width, height) {
     "-Action",
     action,
   ];
-  if (width !== undefined) {
-    args.push("-Width", String(width));
+  if (options.width !== undefined) {
+    args.push("-Width", String(options.width));
   }
-  if (height !== undefined) {
-    args.push("-Height", String(height));
+  if (options.height !== undefined) {
+    args.push("-Height", String(options.height));
+  }
+  if (options.expectedHandle !== undefined) {
+    args.push("-ExpectedHandle", String(options.expectedHandle));
   }
   const output = execFileSync("powershell.exe", args, {
     encoding: "utf8",
@@ -98,6 +102,46 @@ function runWindowAction(processId, action, width, height) {
     windowsHide: true,
   }).trim();
   return JSON.parse(output);
+}
+
+function createWindowSelectionError(selection) {
+  const error = new Error(
+    `Window selection failed (${selection.code}): ${selection.message}`,
+  );
+  error.windowSelectionCode = selection.code;
+  error.windowSelection = selection;
+  return error;
+}
+
+function selectCurrentWindow(processId, expectedHandle) {
+  const raw = invokeWindowHelper(processId, "info");
+  const selection = selectOwnedAppWindow(raw.windows, processId, expectedHandle);
+  if (!selection.ok) {
+    throw createWindowSelectionError(selection);
+  }
+  return {
+    ...selection.window,
+    helperWindowCount: selection.helpers.length,
+    windowDiagnostics: selection.diagnostics,
+  };
+}
+
+function runWindowAction(processId, action, expectedHandle, width, height) {
+  const before = selectCurrentWindow(processId, expectedHandle);
+  const result = invokeWindowHelper(processId, action, {
+    width,
+    height,
+    expectedHandle: before.handle,
+  });
+  if (action === "close") {
+    if (result.closeRequested !== true || result.handle !== before.handle) {
+      throw new Error(
+        `Close request did not confirm the expected CheapApp window handle ${before.handle}.`,
+      );
+    }
+    return { ...before, closeRequested: true };
+  }
+  return selectCurrentWindow(processId, before.handle);
 }
 
 function listOwnedCheapAppPids(rootPid) {
@@ -375,31 +419,20 @@ async function waitForSingleWindow(processId, timeoutMs) {
   let lastError;
   for (;;) {
     try {
-      const info = runWindowAction(processId, "info");
-      const count = info.windowCount ?? 0;
-      if (count > 1) {
-        throw new Error(
-          `Expected exactly one visible top-level window for process ${processId}, found ${count}.`,
-        );
-      }
-      if (info.windowFound === true) {
-        if (info.visible !== true) {
-          lastError = "window is not visible";
-        } else if (info.title === "") {
-          lastError = "window title is not set yet";
-        } else if (info.title !== "CheapApp") {
-          throw new Error(`Unexpected CheapApp window title: ${info.title}`);
-        } else {
-          return info;
-        }
-      } else {
-        lastError = `expected one visible top-level window, found ${count}`;
-      }
+      return selectCurrentWindow(processId);
     } catch (error) {
+      const code =
+        error !== null && typeof error === "object"
+          ? error.windowSelectionCode
+          : undefined;
       if (
-        error instanceof Error &&
-        (error.message.startsWith("Expected exactly one") ||
-          error.message.startsWith("Unexpected CheapApp window title"))
+        code === "AMBIGUOUS_APP_WINDOW" ||
+        code === "UNKNOWN_VISIBLE_WINDOW" ||
+        code === "AMBIGUOUS_RUNTIME_HELPER" ||
+        code === "INVALID_PROCESS_ID" ||
+        code === "INVALID_EXPECTED_HANDLE" ||
+        code === "INVALID_WINDOW_LIST" ||
+        code === "INVALID_WINDOW_RECORD"
       ) {
         throw error;
       }
@@ -593,7 +626,11 @@ async function inspectWindow(cdp, options) {
   cdp.on("Log.entryAdded", (params) => {
     const entry = params.entry ?? {};
     if (entry.level === "error") {
-      consoleErrors.push(`log.${entry.source ?? "unknown"}: ${entry.text ?? ""}`);
+      const location =
+        typeof entry.url === "string" && entry.url !== "" ? ` (${entry.url})` : "";
+      consoleErrors.push(
+        `log.${entry.source ?? "unknown"}: ${entry.text ?? ""}${location}`,
+      );
     }
   });
 
@@ -631,7 +668,13 @@ async function inspectWindow(cdp, options) {
     "before initial capture",
   );
 
-  const resized = runWindowAction(options.processId, "resize", 900, 650);
+  const resized = runWindowAction(
+    options.processId,
+    "resize",
+    options.windowHandle,
+    900,
+    650,
+  );
   await sleep(700);
   const resizedProbe = await probeShell(cdp);
   validateShell(resizedProbe, options.expectedOrigin, `${options.mode} resized`);
@@ -648,14 +691,22 @@ async function inspectWindow(cdp, options) {
     "before resized capture",
   );
 
-  const minimized = runWindowAction(options.processId, "minimize");
+  const minimized = runWindowAction(
+    options.processId,
+    "minimize",
+    options.windowHandle,
+  );
   await sleep(500);
   if (minimized.showCommand !== 2) {
     throw new Error(
       `${options.mode}: window did not minimize (showCommand=${minimized.showCommand})`,
     );
   }
-  const restored = runWindowAction(options.processId, "restore");
+  const restored = runWindowAction(
+    options.processId,
+    "restore",
+    options.windowHandle,
+  );
   await sleep(600);
   if (restored.visible !== true || restored.showCommand === 2) {
     throw new Error(
@@ -821,10 +872,11 @@ async function runBuilt(options, paths) {
       expectedOrigin,
       targetId: target.id,
       processId: rootPid,
+      windowHandle: windowInfo.handle,
       runDir: paths.runDir,
     });
 
-    await runWindowAction(rootPid, "close");
+    await runWindowAction(rootPid, "close", windowInfo.handle);
     const rawExit = await awaitProcessExit(
       started.exit,
       15000,
@@ -917,10 +969,11 @@ async function runDev(options, paths) {
       expectedOrigin,
       targetId: target.id,
       processId: appProcessId,
+      windowHandle: windowInfo.handle,
       runDir: paths.runDir,
     });
 
-    await runWindowAction(appProcessId, "close");
+    await runWindowAction(appProcessId, "close", windowInfo.handle);
     await waitForNoOwnedCheapAppPids(
       rootPid,
       20000,

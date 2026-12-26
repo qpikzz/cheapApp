@@ -139,3 +139,10 @@ Each entry records a symptom, cause, fix, and prevention. Legacy entries are exp
 - **Cause**: Owner/reviewer acceptance of a direction is a specification status, not code, test, review, or release evidence.
 - **Fix**: DEC-014–DEC-022 are marked accepted for M1 specification and planning only; all M1 tasks remain unchecked, actual planned tests are not created, and no application source or live provider request was added.
 - **Prevention**: Keep accepted-decision, specified, implemented, tested, and reviewed states distinct in every report; planned verification remains a future obligation.
+
+### LES-020 — Counting every visible window rejected a valid Tauri shell
+
+- **Symptom**: On Windows 10.0.26300 x64, both built and dev native smoke runs failed with `Expected exactly one visible top-level window for process <pid>, found 2.` even though the Tauri app window was present and healthy.
+- **Cause**: The window helper counted all visible top-level windows owned by the PID. WebView2/Tauri exposes an additional owned `Tao Thread Event Target` helper window (empty title, owner handle 0, 16×16, style `0x94000000`, extended style `0x080800A0`). The helper was a valid runtime artifact, while arbitrary untitled windows must still fail closed.
+- **Fix**: Added pure owned-window selection in `tests/native-smoke-lib.mjs` with an exact runtime-helper signature, kept raw all-window diagnostics, rejected unknown/duplicate/ambiguous candidates, revalidated the selected app handle with `IsWindow` and `-ExpectedHandle` before every mutating window action, and added 8 fixture tests (30 native fixtures; 36 tests total). The Windows built-mode smoke passed with zero console errors; dev mode then exposed a separate `/favicon.ico` 404 blocker.
+- **Prevention**: Never solve a spurious-window failure by choosing the first matching handle or dropping the single-window guard. Classify only a confirmed, narrow runtime signature, preserve the full window list for diagnosis, fail closed on anything unknown, and revalidate the handle immediately before each action. Treat a runtime signature as version-coupled and review it when Tauri/WebView2 changes.

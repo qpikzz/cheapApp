@@ -16,10 +16,10 @@
 ## 3. Harden the native smoke harness
 
 - [x] 3.1 Select an unused loopback debug port per run, abort collisions, match only the exact parsed origin for the selected mode, reject no-match and ambiguous targets without interaction, and remove the wildcard origin switch. Verified by fixture tests in `npm test`.
-- [x] 3.2 Establish process ownership from the spawned test process or its descendants, require exactly one visible top-level `CheapApp` window, never select the first process by name, and recheck target identity before reload and captures. Verified by fixture tests and helper inspection.
+- [x] 3.2 Establish process ownership from the spawned test process or its descendants, require exactly one visible top-level `CheapApp` app window, exclude only the verified owned Windows WebView2/Tao runtime helper signature, fail on unknown or duplicate windows, never select the first process by name, and revalidate target identity and the selected window handle before window actions, reload, and captures. Verified by `npm test` fixture tests (36 total) and helper inspection.
 - [x] 3.3 Assert successful built native exit and report code/signal, fail nonzero/signal/timeout/spawn errors, mark unobservable dev native exit as unverified while checking wrapper exit and owned-process cleanup, and verify mode-separated private evidence paths. Verified by fixture tests in `npm test`.
 - [x] 3.4 Isolate application-data and temporary locations, compare before/after state, stop Vite before built checks, refuse evidence paths inside the repository, and avoid capturing unrelated windows or files. Verified by fixture tests and harness inspection.
-- [x] 3.5 Update the native smoke procedure and test assertions. Verified by inspection and fixture tests; real host runs and manual observations are tracked separately below.
+- [x] 3.5 Update the native smoke procedure and test assertions, including all-window diagnostics, verified helper classification, handle revalidation, and console error resource URLs. Verified by inspection, `npm test` fixture tests, and Windows built-mode evidence in `progress.md`; Windows dev-mode is blocked by `/favicon.ico` console errors and real host/manual obligations remain tracked below.
 
 ## 4. Verify on each target host
 
@@ -31,7 +31,7 @@
 
 ## 5. Validate and document this change
 
-- [ ] 5.1 Inspect all five authored change artifacts for English-only content, links, task syntax, and alignment with `progress.md`; record the inspection in `progress.md`.
-- [ ] 5.2 Run strict OpenSpec validation for `bootstrap-desktop-shell` and then the global validation command; record exact outcomes and any failures in `progress.md`.
-- [ ] 5.3 Update traceability, memory, roadmap, project docs, and root status documents so counts and evidence claims match the repository.
+- [x] 5.1 Inspect all five authored change artifacts for English-only content, links, task syntax, and alignment with `progress.md`; record the inspection in `progress.md`.
+- [x] 5.2 Run strict OpenSpec validation for `bootstrap-desktop-shell` and then the global validation command; record exact outcomes and any failures in `progress.md`.
+- [x] 5.3 Update traceability, memory, roadmap, project docs, and root status documents so counts and evidence claims match the repository.
 - [ ] 5.4 Stop for human review without staging, committing, pushing, archiving, or implementing M1 features.

@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   RUN_MODE_ORIGINS,
+  RUNTIME_HELPER_SIGNATURE,
   assertNoOwnedProcesses,
   assertNormalExit,
   assertOutsideRepository,
@@ -18,16 +19,79 @@ import {
   normalizePort,
   resolveRunOutputPaths,
   selectDebugPort,
+  selectOwnedAppWindow,
   selectSinglePageTarget,
   selectUniqueOwnedPid,
   waitForDebugTarget,
   waitForOwnedCheapAppPid,
   writeJsonReport,
+  type NativeWindowRecord,
   type PageTarget,
 } from "../native-smoke-lib.mjs";
 
 const expectedOrigin = RUN_MODE_ORIGINS.dev;
 const debugPort = 9444;
+const appPid = 4242;
+
+function appWindow(
+  overrides: Partial<NativeWindowRecord> = {},
+): NativeWindowRecord {
+  return {
+    handle: 101,
+    processId: appPid,
+    visible: true,
+    title: "CheapApp",
+    className: "Tauri Window",
+    ownerHandle: 0,
+    left: 100,
+    top: 100,
+    width: 1100,
+    height: 720,
+    style: 0x14cf0000,
+    exStyle: 0x00040110,
+    showCommand: 1,
+    ...overrides,
+  };
+}
+
+function helperWindow(
+  overrides: Partial<NativeWindowRecord> = {},
+): NativeWindowRecord {
+  return {
+    handle: 202,
+    processId: appPid,
+    visible: true,
+    title: "",
+    className: "Tao Thread Event Target",
+    ownerHandle: 0,
+    left: 0,
+    top: 0,
+    width: 16,
+    height: 16,
+    style: 0x94000000,
+    exStyle: 0x080800a0,
+    showCommand: 1,
+    ...overrides,
+  };
+}
+
+function hiddenImeWindow(): NativeWindowRecord {
+  return {
+    handle: 303,
+    processId: appPid,
+    visible: false,
+    title: "Default IME",
+    className: "IME",
+    ownerHandle: 101,
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    style: 0x8c000000,
+    exStyle: 0,
+    showCommand: 0,
+  };
+}
 
 function pageTarget(
   id: string,
@@ -72,6 +136,177 @@ async function withLoopbackServer<T>(
     });
   }
 }
+
+describe("native smoke owned window selection", () => {
+  it("pins the confirmed narrow Tao runtime helper signature", () => {
+    expect(RUNTIME_HELPER_SIGNATURE).toEqual({
+      className: "Tao Thread Event Target",
+      title: "",
+      ownerHandle: 0,
+      left: 0,
+      top: 0,
+      width: 16,
+      height: 16,
+      style: 0x94000000,
+      exStyle: 0x080800a0,
+    });
+  });
+
+  it("selects one app window when the confirmed Tao runtime helper is also visible", () => {
+    const windows = [appWindow(), hiddenImeWindow(), helperWindow()];
+    expect(windows.filter((window) => window.visible)).toHaveLength(2);
+
+    const selection = selectOwnedAppWindow(windows, appPid);
+
+    expect(selection.ok).toBe(true);
+    if (selection.ok) {
+      expect(selection.window.handle).toBe(101);
+      expect(selection.helpers).toHaveLength(1);
+      expect(selection.diagnostics).toMatchObject({
+        totalWindowCount: 3,
+        visibleWindowCount: 2,
+        hiddenWindowCount: 1,
+        appWindowCount: 1,
+        helperWindowCount: 1,
+        unknownWindowCount: 0,
+        pendingTitleWindowCount: 0,
+      });
+    }
+  });
+
+  it("selects the app window alone and retains hidden window diagnostics", () => {
+    const selection = selectOwnedAppWindow(
+      [appWindow(), hiddenImeWindow()],
+      appPid,
+    );
+
+    expect(selection.ok).toBe(true);
+    if (selection.ok) {
+      expect(selection.window.handle).toBe(101);
+      expect(selection.helpers).toHaveLength(0);
+      expect(selection.diagnostics.windows).toHaveLength(2);
+    }
+  });
+
+  it("rejects the runtime helper without an app window", () => {
+    const selection = selectOwnedAppWindow([helperWindow()], appPid);
+
+    expect(selection).toMatchObject({ ok: false, code: "NO_APP_WINDOW" });
+    expect(selection.diagnostics).toMatchObject({
+      appWindowCount: 0,
+      helperWindowCount: 1,
+      unknownWindowCount: 0,
+    });
+  });
+
+  it("rejects an unrecognized untitled window and an altered helper signature", () => {
+    const impostor = selectOwnedAppWindow(
+      [
+        appWindow(),
+        {
+          handle: 404,
+          processId: appPid,
+          visible: true,
+          title: "",
+          className: "Unrecognized Window",
+          ownerHandle: 0,
+          left: 0,
+          top: 0,
+          width: 16,
+          height: 16,
+          style: 0x94000000,
+          exStyle: 0x080800a0,
+          showCommand: 1,
+        },
+      ],
+      appPid,
+    );
+    expect(impostor).toMatchObject({
+      ok: false,
+      code: "UNKNOWN_VISIBLE_WINDOW",
+    });
+
+    const alteredHelper = selectOwnedAppWindow(
+      [appWindow(), helperWindow({ width: 17 })],
+      appPid,
+    );
+    expect(alteredHelper).toMatchObject({
+      ok: false,
+      code: "UNKNOWN_VISIBLE_WINDOW",
+    });
+    expect(alteredHelper.diagnostics).toMatchObject({
+      appWindowCount: 1,
+      helperWindowCount: 0,
+      unknownWindowCount: 1,
+    });
+  });
+
+  it("rejects duplicate app windows without choosing one", () => {
+    const selection = selectOwnedAppWindow(
+      [appWindow({ handle: 101 }), appWindow({ handle: 102 })],
+      appPid,
+    );
+
+    expect(selection).toMatchObject({
+      ok: false,
+      code: "AMBIGUOUS_APP_WINDOW",
+    });
+    expect(selection.diagnostics).toMatchObject({
+      appWindowCount: 2,
+      helperWindowCount: 0,
+    });
+  });
+
+  it("rejects wrong-process and wrong-title windows", () => {
+    const wrongProcess = selectOwnedAppWindow(
+      [appWindow({ processId: appPid + 1 })],
+      appPid,
+    );
+    expect(wrongProcess).toMatchObject({
+      ok: false,
+      code: "UNKNOWN_VISIBLE_WINDOW",
+    });
+
+    const wrongTitle = selectOwnedAppWindow(
+      [appWindow({ title: "Other Window" })],
+      appPid,
+    );
+    expect(wrongTitle).toMatchObject({
+      ok: false,
+      code: "UNKNOWN_VISIBLE_WINDOW",
+    });
+
+    const pendingTitle = selectOwnedAppWindow(
+      [appWindow({ title: "" })],
+      appPid,
+    );
+    expect(pendingTitle).toMatchObject({
+      ok: false,
+      code: "APP_TITLE_PENDING",
+    });
+  });
+
+  it("accepts the expected handle and rejects a replaced or missing handle", () => {
+    const stable = selectOwnedAppWindow(
+      [appWindow({ handle: 101 }), helperWindow()],
+      appPid,
+      101,
+    );
+    expect(stable.ok).toBe(true);
+
+    const replaced = selectOwnedAppWindow(
+      [appWindow({ handle: 102 }), helperWindow()],
+      appPid,
+      101,
+    );
+    expect(replaced).toMatchObject({ ok: false, code: "HANDLE_CHANGED" });
+    expect(replaced.diagnostics).toMatchObject({
+      appWindowCount: 1,
+      helperWindowCount: 1,
+      unknownWindowCount: 0,
+    });
+  });
+});
 
 describe("native smoke target selection", () => {
   it("rejects an unrelated page without interacting with it", () => {

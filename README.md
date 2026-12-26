@@ -4,9 +4,9 @@ CheapApp is a local-first personal budgeting desktop application. The name plays
 
 ## Current status
 
-The repository is at **B0 bootstrap plus Phase 1 documentation and Phase 2–5 specification authoring**:
+The repository is at **B0 bootstrap plus Phase 1 documentation, Phase 2–5 specification authoring, and Phase 6 B0 native-harness repair**:
 
-- **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass. The project owner reported manually launching the app on Windows and observing the expected blank window; automated native dev/built, offline, resize/close, and Linux checks remain unrecorded per target.
+- **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite (6 tests), and includes a repeatable native smoke procedure with 30 synthetic helper fixtures. Frontend/unit/compile checks pass. On 2026-12-26 the repaired Windows harness passed built-mode automated smoke with Vite stopped and network available (owned window selection, DOM mount, resize/minimize/restore, handle-guarded close, normal exit 0, isolated state unchanged, zero console errors). Windows dev-mode smoke is blocked after window/DOM/resize/minimize/restore by two `/favicon.ico` 404 console errors; real offline launch and Linux checks remain unrecorded. The project owner's reported manual Windows blank-window observation is separate.
 - **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
 - **Populated in Phases 2–5**: complete change artifacts and strict-validated delta specs for all 17 changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` (85 required artifacts, 182 requirements, 433 scenarios); no placeholder change remains.
 - **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
@@ -17,11 +17,11 @@ See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones an
 
 | Target | Status | Notes |
 |---|---|---|
-| Windows (MSVC + WebView2) | Targeted; B0 frontend, unit, and compile checks ran on a Windows host; owner reported manual blank-window observation | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Automated native dev/built-binary smoke, real offline launch, and resize/close evidence remain pending and must be recorded. |
+| Windows (MSVC + WebView2) | Targeted and partially verified; B0 frontend/unit/compile checks and Windows built-mode native smoke passed; owner reported manual blank-window observation | Host: Windows 10.0.26300 x64 with Node.js 24.19.0, npm 11.17.0, Rust 1.97.1, and Tauri CLI 2.13.1. Built-mode automated smoke passed on 2026-12-26 (Vite stopped, network available). Dev-mode automated smoke is blocked after window/DOM/resize/minimize/restore by two `/favicon.ico` 404 console errors; real offline launch, Windows dev close/exit, and Linux checks remain pending. |
 | Arch Linux (WebKitGTK 4.1) | Targeted, not run | Package names differ by distribution; verify the official Tauri 2 prerequisites before installing anything. |
 | Ubuntu (WebKitGTK 4.1) | Targeted, not run | Same prerequisite check as Arch Linux. |
 
-The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). The owner-reported manual Windows observation is not a substitute for automated native launch, resize, built-binary, offline, or per-target evidence; those checks have not yet been recorded per target and must be run separately on each host because a DOM test does not prove native window behavior.
+The supported target decision is binding (owner decision Q20: Windows and Linux with Arch and Ubuntu priority). The owner-reported manual Windows observation is not a substitute for automated native launch, resize, built-binary, offline, or per-target evidence; those checks have not yet been recorded per target and must be run separately on each host because a DOM test does not prove native window behavior. Windows built-mode evidence does not verify real offline startup or Linux.
 
 ## Prerequisites
 
@@ -147,9 +147,9 @@ CHANGELOG.md               Unreleased actual changes only
 openspec/
   RULES.md                 Authoritative standing agent rules, including public-repository security rules
   config.yaml              OpenSpec schema, context, and artifact rules
-  CheapApp-Master-Spec.md  Supplied master specification
-  CheapApp-Phase-1-Review.md  Phase 1 review and Phase 2 handoff
-  CheapApp-Phase-3-Review.md  Phase 3 review and Phase 4 assignment
+  CheapApp-Master-Spec.md  Ignored local reference; may be absent in a clone
+  CheapApp-Phase-1-Review.md  Local review and Phase 2 handoff (ignored reference)
+  CheapApp-Phase-3-Review.md  Local review and Phase 4 assignment (ignored reference)
   project/                 Product, stack, architecture, security, design, roadmap, traceability
   memory/                  Handoff index, decisions, lessons, known issues, conventions
   changes/                 bootstrap-desktop-shell + 16 add-* changes (17 total: all populated and strict-validated)
@@ -157,8 +157,10 @@ openspec/
   changes/archive/         Completed and synchronized changes only (currently empty)
 src/                       React and strict TypeScript B0 frontend
 src-tauri/                 Tauri 2 Rust shell and configuration
-tests/                     Vitest blank-root tests and native smoke procedures
+tests/                     Vitest blank-root/native-helper tests and native smoke procedures
 ```
+
+Files matching `openspec/CheapApp-*.md` are ignored local review/specification references and may be absent in a clone. Routine tracked checks (strict validation, counts, Vitest, and build checks) do not require them; checks that compare against the external master specification are unavailable when that file is absent.
 
 ## Contribution entry point
 

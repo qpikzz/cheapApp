@@ -7,6 +7,20 @@ export const RUN_MODE_ORIGINS = Object.freeze({
   built: "http://tauri.localhost",
 });
 
+export const RUNTIME_HELPER_SIGNATURE = Object.freeze({
+  className: "Tao Thread Event Target",
+  title: "",
+  ownerHandle: 0,
+  left: 0,
+  top: 0,
+  width: 16,
+  height: 16,
+  style: 0x94000000,
+  exStyle: 0x080800a0,
+});
+
+const APP_WINDOW_CLASS = "Tauri Window";
+const APP_WINDOW_TITLE = "CheapApp";
 const LOOPBACK_HOST = "127.0.0.1";
 const VITE_PORT = 1420;
 
@@ -133,6 +147,249 @@ function validateExpectedOrigin(expectedOrigin) {
     throw new Error(`Expected origin must be an exact origin: ${expectedOrigin}`);
   }
   return parsed.origin;
+}
+
+function isUnsignedWindowValue(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
+}
+
+function normalizeOwnedWindow(record) {
+  if (record === null || typeof record !== "object") {
+    return null;
+  }
+  const numericFields = [
+    "handle",
+    "processId",
+    "ownerHandle",
+    "left",
+    "top",
+    "width",
+    "height",
+    "showCommand",
+  ];
+  for (const field of numericFields) {
+    if (!Number.isInteger(record[field])) {
+      return null;
+    }
+  }
+  if (
+    record.handle <= 0 ||
+    record.processId <= 0 ||
+    record.ownerHandle < 0 ||
+    record.width < 0 ||
+    record.height < 0 ||
+    !isUnsignedWindowValue(record.style) ||
+    !isUnsignedWindowValue(record.exStyle) ||
+    typeof record.visible !== "boolean" ||
+    typeof record.title !== "string" ||
+    typeof record.className !== "string"
+  ) {
+    return null;
+  }
+  return {
+    handle: record.handle,
+    processId: record.processId,
+    visible: record.visible,
+    title: record.title,
+    className: record.className,
+    ownerHandle: record.ownerHandle,
+    left: record.left,
+    top: record.top,
+    width: record.width,
+    height: record.height,
+    style: record.style,
+    exStyle: record.exStyle,
+    showCommand: record.showCommand,
+  };
+}
+
+function isConfirmedRuntimeHelper(window) {
+  const signature = RUNTIME_HELPER_SIGNATURE;
+  return (
+    window.className === signature.className &&
+    window.title === signature.title &&
+    window.ownerHandle === signature.ownerHandle &&
+    window.left === signature.left &&
+    window.top === signature.top &&
+    window.width === signature.width &&
+    window.height === signature.height &&
+    window.style === signature.style &&
+    window.exStyle === signature.exStyle
+  );
+}
+
+function emptyWindowDiagnostics() {
+  return {
+    totalWindowCount: 0,
+    visibleWindowCount: 0,
+    hiddenWindowCount: 0,
+    appWindowCount: 0,
+    helperWindowCount: 0,
+    unknownWindowCount: 0,
+    pendingTitleWindowCount: 0,
+    windows: [],
+  };
+}
+
+function windowSelectionFailure(code, message, diagnostics) {
+  return { ok: false, code, message, diagnostics };
+}
+
+function describeOwnedWindow(window) {
+  return `class=${JSON.stringify(window.className)} title=${JSON.stringify(window.title)} handle=${window.handle} pid=${window.processId}`;
+}
+
+function describeOwnedWindows(windows) {
+  return windows.map(describeOwnedWindow).join("; ");
+}
+
+export function selectOwnedAppWindow(rawWindows, expectedPid, expectedHandle = null) {
+  const emptyDiagnostics = emptyWindowDiagnostics();
+  if (!Number.isInteger(expectedPid) || expectedPid <= 0) {
+    return windowSelectionFailure(
+      "INVALID_PROCESS_ID",
+      `Invalid expected process id: ${String(expectedPid)}.`,
+      emptyDiagnostics,
+    );
+  }
+  if (
+    expectedHandle !== null &&
+    expectedHandle !== undefined &&
+    (!Number.isInteger(expectedHandle) || expectedHandle <= 0)
+  ) {
+    return windowSelectionFailure(
+      "INVALID_EXPECTED_HANDLE",
+      `Invalid expected window handle: ${String(expectedHandle)}.`,
+      emptyDiagnostics,
+    );
+  }
+  if (!Array.isArray(rawWindows)) {
+    return windowSelectionFailure(
+      "INVALID_WINDOW_LIST",
+      "Window helper did not return an array of top-level windows.",
+      emptyDiagnostics,
+    );
+  }
+
+  const windows = [];
+  const hidden = [];
+  const apps = [];
+  const helpers = [];
+  const unknown = [];
+  const pendingTitle = [];
+
+  for (let index = 0; index < rawWindows.length; index += 1) {
+    const window = normalizeOwnedWindow(rawWindows[index]);
+    if (window === null) {
+      return windowSelectionFailure(
+        "INVALID_WINDOW_RECORD",
+        `Window helper returned an invalid top-level window record at index ${index}.`,
+        emptyDiagnostics,
+      );
+    }
+    windows.push(window);
+    if (!window.visible) {
+      hidden.push(window);
+      continue;
+    }
+    if (window.processId !== expectedPid) {
+      unknown.push(window);
+      continue;
+    }
+    if (
+      window.className === APP_WINDOW_CLASS &&
+      window.ownerHandle === 0 &&
+      window.title === APP_WINDOW_TITLE
+    ) {
+      apps.push(window);
+      continue;
+    }
+    if (isConfirmedRuntimeHelper(window)) {
+      helpers.push(window);
+      continue;
+    }
+    if (
+      window.className === APP_WINDOW_CLASS &&
+      window.ownerHandle === 0 &&
+      window.title === ""
+    ) {
+      pendingTitle.push(window);
+      continue;
+    }
+    unknown.push(window);
+  }
+
+  const diagnostics = {
+    totalWindowCount: windows.length,
+    visibleWindowCount: apps.length + helpers.length + unknown.length + pendingTitle.length,
+    hiddenWindowCount: hidden.length,
+    appWindowCount: apps.length,
+    helperWindowCount: helpers.length,
+    unknownWindowCount: unknown.length,
+    pendingTitleWindowCount: pendingTitle.length,
+    windows,
+  };
+
+  if (apps.length === 0) {
+    if (unknown.length > 0) {
+      return windowSelectionFailure(
+        "UNKNOWN_VISIBLE_WINDOW",
+        `Expected one owned CheapApp window; found unexpected visible window(s): ${describeOwnedWindows([...unknown, ...pendingTitle])}.`,
+        diagnostics,
+      );
+    }
+    if (pendingTitle.length > 0) {
+      return windowSelectionFailure(
+        "APP_TITLE_PENDING",
+        "The owned CheapApp window is visible but its title is not set yet.",
+        diagnostics,
+      );
+    }
+    return windowSelectionFailure(
+      "NO_APP_WINDOW",
+      "No visible owned CheapApp window was found.",
+      diagnostics,
+    );
+  }
+  if (apps.length > 1) {
+    return windowSelectionFailure(
+      "AMBIGUOUS_APP_WINDOW",
+      `Expected exactly one visible owned CheapApp window, found ${apps.length}: ${describeOwnedWindows(apps)}.`,
+      diagnostics,
+    );
+  }
+  if (unknown.length > 0 || pendingTitle.length > 0) {
+    return windowSelectionFailure(
+      "UNKNOWN_VISIBLE_WINDOW",
+      `Unexpected additional visible window(s): ${describeOwnedWindows([...unknown, ...pendingTitle])}.`,
+      diagnostics,
+    );
+  }
+  if (helpers.length > 1) {
+    return windowSelectionFailure(
+      "AMBIGUOUS_RUNTIME_HELPER",
+      `Expected at most one confirmed Tao runtime helper window, found ${helpers.length}.`,
+      diagnostics,
+    );
+  }
+  const appWindow = apps[0];
+  if (
+    expectedHandle !== null &&
+    expectedHandle !== undefined &&
+    appWindow.handle !== expectedHandle
+  ) {
+    return windowSelectionFailure(
+      "HANDLE_CHANGED",
+      `Owned CheapApp window handle changed from ${expectedHandle} to ${appWindow.handle}.`,
+      diagnostics,
+    );
+  }
+  return {
+    ok: true,
+    window: appWindow,
+    helpers,
+    diagnostics,
+  };
 }
 
 export function selectSinglePageTarget(rawTargets, expectedOrigin, debugPort) {

@@ -15,6 +15,8 @@ The harness under `tests/` is currently automated only for Windows WebView2. On 
 
 - Each run selects an unused loopback debugging endpoint and rejects an occupied port or ambiguous/unrelated debugging page.
 - Target selection requires the exact origin for the run mode (`http://127.0.0.1:1420` for dev, `http://tauri.localhost` for built), rechecks identity before interaction, and uses owned process/window guards.
+- On Windows, the window guard enumerates all visible top-level windows for the owned PID and reports app, runtime-helper, unknown, pending-title, visible, and hidden counts with raw window diagnostics. It accepts exactly one `Tauri Window` titled `CheapApp`, separately classifies only the verified owned `Tao Thread Event Target` runtime helper (empty title, owner handle 0, 16×16, style `0x94000000`, extended style `0x080800A0`), and fails on unknown visible windows, duplicate helpers, duplicate apps, or changed titles/classes/PIDs/ownership. The selected app handle is revalidated before every resize, minimize, restore, or close action.
+- Console failures include the failed resource URL, so network or asset failures are not reported as anonymous log entries.
 - Outputs default to an OS temporary directory and mode-specific run folders. `--out` is refused if it resolves inside the repository; keep screenshots, logs, and reports private.
 - The harness isolates app data/state directories and compares before/after state. It refuses a running Vite server when checking the built mode.
 - Exit assertions fail on nonzero status, signal, timeout, or spawn error. Where the development wrapper exit cannot be attributed as the native app's own exit, the report marks that assertion unverified instead of passed.
@@ -58,6 +60,6 @@ Record one row per target in the B0 `progress.md`: Windows, Arch Linux, and Ubun
 
 | Target | Host | Dev shell | Built binary | Real offline launch | Notes |
 |---|---|---|---|---|---|
-| Windows | Available Windows host | Not run | Not run | Not run | WebView2/MSVC host; harness fixtures pass only |
+| Windows | Available Windows host (2026-12-26) | Failed (harness checks windows/DOM/resize/minimize/restore, then two `/favicon.ico` 404 console errors) | Passed automated (Vite stopped; network available; offline not verified) | Not run | WebView2/MSVC host; built-mode automated smoke passed; dev-mode console blocker prevents full dev evidence; fixtures pass, owner-reported manual blank-window observation remains separate |
 | Arch Linux | Not available during bootstrap | Not run | Not run | Not run | Pending Linux host |
 | Ubuntu | Not available during bootstrap | Not run | Not run | Not run | Pending Linux host |
