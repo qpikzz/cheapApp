@@ -100,6 +100,34 @@ Without network access, Currencies SHALL offer the latest cached rate effective 
 - **WHEN** no official, eligible cached, or manual rate exists for a required conversion
 - **THEN** the conversion is marked pending or incomplete, is excluded from complete totals, and no zero or fabricated rate is stored
 
+### Requirement: Incomplete conversion status and resolution
+
+Invalid supplied rate input MUST be rejected before save, while a valid saved entry lacking a usable rate MAY remain visibly pending or incomplete. Pending entries MUST be excluded from complete converted totals and MUST NOT be treated as zero. Resolving a pending entry with an explicit valid rate MUST update its stored conversion facts once and refresh affected Statement, Planning, Budget Summary, and Dashboard projections once without duplicate rows or account mutations.
+
+#### Scenario: Valid saved entry stays pending without a usable rate
+
+- **WHEN** a RUB-based profile saves a valid USD 100 expense while no usable conversion rate exists
+- **THEN** the saved row keeps original USD 100 with visible pending or incomplete conversion status, is excluded from complete converted totals, and stores no zero or guessed rate
+
+#### Scenario: Resolving a pending entry refreshes consumers once
+
+- **WHEN** a RUB-based profile has RUB 10,000 income and a valid USD 100 expense saved as pending, and the user explicitly supplies a manual rate of RUB 90 per USD
+- **THEN** the expense conversion facts update once to RUB 9,000, the actual delta becomes RUB 1,000 once, affected Statement, Planning, Budget Summary, and Dashboard projections refresh once, and no duplicate row or account balance change occurs
+
+### Requirement: Aggregate rounding boundary
+
+Totals and derived aggregates SHALL be computed from exact unrounded original amounts and dated conversion facts, then rounded once at the final target monetary boundary. Rounded row display values MUST NOT be summed to produce aggregates. Statement, Planning, Budget Summary, and Dashboard MUST agree on aggregate amounts and visibly explain any one-minor-unit difference from displayed row sums.
+
+#### Scenario: Combined expense rounds once instead of summing rounded rows
+
+- **WHEN** a RUB-based month contains two USD 1 expenses at RUB 90.125 per USD, each displayed as RUB 90.13
+- **THEN** the exact combined expense rounds once to RUB 180.25, not RUB 180.26, and the one-kopeck difference from the displayed row sum is visibly explained
+
+#### Scenario: Aggregate rounding yields one distributable surplus
+
+- **WHEN** RUB 200 income and those two USD 1 expenses are aggregated for the RUB month
+- **THEN** Statement, Planning, Budget Summary, and Dashboard agree on RUB 180.25 combined expense and RUB 19.75 distributable surplus, and allocation starts from that aggregate surplus with deterministic remainder allocation
+
 ### Requirement: Cross-currency account and holding valuation
 
 Cash entered in a currency other than an account's native currency SHALL preview conversion into the account currency. Account balances, Holdings quote values, and applicable entries SHALL convert using valuation-date or transaction-date rate facts; rate and price revaluation MUST update capital views only and MUST NOT create Statement income or expense.
@@ -149,7 +177,7 @@ Authoritative money and rate storage and computation SHALL use exact decimal or 
 
 ### Requirement: Versioned currency precision and rounding policy
 
-A versioned currency policy SHALL define fiat minor units, intermediate precision, and single final rounding, and conversion facts MUST record the policy version. Under the initial `currency-policy-v1`, JPY MUST use 0 minor digits and RUB, USD, EUR, CNY, GBP, TRY, KZT, BYN, and AED MUST use 2; source rate precision MUST be preserved, intermediates MUST carry at least 12 fractional decimal digits or exact rationals, and final target money MUST round half away from zero once.
+Under engineering-default `currency-policy-v1` (not an owner decision), a versioned currency policy SHALL define fiat minor units, intermediate precision, and single final rounding, and conversion facts MUST record the policy version. JPY MUST use 0 minor digits; RUB, USD, EUR, CNY, GBP, TRY, KZT, BYN, and AED MUST use 2; source rate precision MUST be preserved, intermediates MUST carry at least 12 fractional digits or exact rationals, and final money MUST round half away from zero once.
 
 #### Scenario: Half-unit final RUB conversion rounds away from zero
 

@@ -13,19 +13,24 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 - Root npm scripts for `dev`, `build`, `typecheck`, `test`, `test:watch`, `lint`, `tauri`, `openspec`, and `validate:specs`.
 - Non-vacuous Vitest and jsdom blank-root test suite covering mounted blankness, missing mount detection, visible-child detection, visible-text detection, and loud failure when the root element is missing.
 - Repeatable native smoke documentation and helper scripts under `tests/`.
-- OpenSpec project configuration, standing agent rules, memory files, and placeholder change directories for `bootstrap-desktop-shell` and the 16 proposed M1 capability changes.
-- Phase 1 project foundation documents: `README.md`, `CHANGELOG.md`, `openspec/project/product.md`, `tech-stack.md`, `architecture.md`, `security.md`, `design-system.md`, `roadmap.md`, and `traceability.md`.
+- OpenSpec project configuration, standing agent rules, memory files, and change directories for `bootstrap-desktop-shell` and the 16 proposed M1 capability changes.
+- Phase 1–5 project foundation documents and reconciliations: `README.md`, `CHANGELOG.md`, `openspec/project/product.md`, `tech-stack.md`, `architecture.md`, `security.md`, `design-system.md`, `roadmap.md`, and `traceability.md`.
 - Mandatory verification and reporting integrity rules and permanent public-repository security requirements in `openspec/RULES.md`.
 - Complete change artifacts and strict-validated delta specs for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, and `add-backups` (20 required artifacts).
 - Complete change artifacts and strict-validated delta specs for `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (25 additional required artifacts; 45 total across nine populated changes).
+- Complete change artifacts and strict-validated delta specs for `add-planning`, `add-budget-summary`, `add-market-data`, and `add-dashboard` (20 additional required artifacts; 65 total across 13 populated changes).
+- Complete Phase 5 change artifacts and strict-validated delta specs for `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` (20 additional required artifacts; 85 total across all 17 populated changes, 182 requirements, 433 scenarios; no placeholder change remains).
 - Native smoke helper library and 22 synthetic fixture tests covering owned loopback target selection, exact run-mode origins, ambiguity rejection, process ownership, normal and abnormal exit handling, mode-separated output, and repository-output refusal.
+- Phase 5 R5.1 specification reconciliation for six fixed destinations, collapsible navigation, five themes, RU/EN launch localization, synchronized preferences, Statement suggestions/comment history, Planning allocation/charts/support slot, verified equity classification/weighting, Home Share/Support geometry and sanitized local PNG, ten-switch AI permissions/chat shell, and voluntary support eligibility/destination safety.
 
 ### Changed
 
-- Reconciled `openspec/memory/` documents with actual repository state: corrected placeholder change status, fixed broken links, added owner decision Q20 coverage, corrected decision attribution, fixed a typo, and separated verified from planned work.
-- Updated `AGENTS.md`, `README.md`, project documents, and memory so the then-four populated changes and 13 remaining placeholders were reported accurately; Phase 3 reconciliation now records nine populated changes, 45 artifacts, and 8 placeholders, plus the owner-reported manual Windows blank-window observation.
+- Reconciled `openspec/memory/` documents with actual repository state across Phases 1–5: corrected placeholder/change counts, fixed broken links, added Q01–Q20 coverage, corrected decision attribution, separated verified from planned work, and recorded DEC-014 acceptance, DEC-015–DEC-022 R5.1 decisions, resolved OQ-003/IR-002, and current verification gaps.
+- Updated `AGENTS.md`, `README.md`, all seven project documents, all 17 change progress logs, and memory for Phase 5: 85 required artifacts across 17 populated changes, 182 requirements, 433 scenarios, RU/EN launch localization, R5.1 visual/interaction reconciliation, and current shared-contract boundaries.
+- Corrected Phase 3 review findings in the existing financial-core changes: stored-fact duplication, zero-quantity and unavailable-price evaluation order, pending-conversion consumer contracts, and single aggregate rounding with deterministic remainder allocation.
+- Reconciled phase status and memory language so independent AI reviews of ZIP snapshots are not described as human sign-off or commit-bound approval; owner-reported manual Windows observation remains separate from automated native evidence.
 - Hardened native smoke scripts with isolated loopback debugging endpoints, owned process and single-window checks, per-mode private evidence outside the repository, isolated application state, and explicit dev/built exit reporting.
-- Corrected design-system strong-border contrast values and extended `.gitignore` for secrets, profiles, backups, evidence, build outputs, and user application data.
+- Corrected design-system strong-border contrast values and R5.1 ownership phrase, and extended `.gitignore` for secrets, profiles, backups, evidence, build outputs, and user application data.
 
 ### Fixed
 
@@ -34,6 +39,6 @@ All notable changes to CheapApp are documented in this file. Only actual bootstr
 
 ### Pending (not completed)
 
-- Proposal, design, task list, progress log, and delta spec for the 8 remaining placeholder `add-*` changes (`add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) remain pending later phases. Placeholder directories are not treated as completed work.
 - Automated native dev/built smoke, real offline launch, resize/close, and per-target evidence for Windows, Arch Linux, and Ubuntu remain pending. The owner-reported manual Windows blank-window observation is recorded separately from automated harness evidence.
-- All M1 product implementation and tests remain unstarted.
+- All M1 product implementation and tests remain unstarted. The 17 change specs are planned/specified documentation only.
+- Open product policy OQ-001, OQ-002, and OQ-004–OQ-015 remain open as recorded in `openspec/memory/known-issues.md`; OQ-003 is resolved as RU/EN launch localization. None blocks B0.

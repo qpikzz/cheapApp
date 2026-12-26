@@ -32,15 +32,16 @@ Categories are the stable reference target for every Statement row and every Pla
 - **Archiving a parent (engineering default)**: Archiving a parent archives the parent and its children in one operation so no active child is left under an unavailable parent. Existing references remain valid. Each record retains its own archive flag so a future restore design can distinguish explicit child state.
 - **Unreferenced deletion (engineering default)**: An unreferenced leaf may be deleted after explicit confirmation. Removing an unreferenced parent requires confirmation to remove its unreferenced subtree. If any descendant is referenced, the removal action archives the whole subtree instead of deleting records.
 - **Archived availability**: New Statement rows, new Plan targets, imports, and AI proposals MUST NOT select an archived item or a child whose parent is archived. Existing rows and plans MAY keep and display an archived reference; editing unrelated fields of an existing row does not require replacing it. Choosing a replacement requires an active compatible item. Restoring archived items is not required in the MVP; a reused active label gets a new ID.
+- **Active option queries for large trees (R5.1)**: Categories provides an option lookup filtered by `kind`, optional `parent_id`, and the consumer's text query. The query is trimmed and case-folded against the active Russian or English locale, preserves each returned item's stored display label, returns stable IDs in deterministic order, and excludes archived items, wrong kinds, and wrong parents. It performs no mutation and makes no remote request. Queries over large trees must return every compatible active candidate without a fixed category-count cap or silent omission; consumers such as Statement own the visibly bounded suggestion list, two-character activation threshold, and presentation.
 - **Sibling and reuse rules**: Child labels are scoped by `parent_id`. Different parents may each contain an `Other` child with distinct IDs. Labels may be reused after archival, and a newly created item always receives a new ID. Any duplicate active sibling labels are resolved by ID; the UI should show parent context and may warn, but labels are not relationship keys.
 - **Validation and errors**: Blank or whitespace-only labels, missing or wrong-kind parents, unsupported depth, unknown IDs, and invalid new selections are rejected with an actionable message. No server or remote category catalog is used.
 
 ## Ownership Boundaries
 
 - `categories` owns category/subcategory records, hierarchy invariants, starter seeding, rename and archive transitions, removal classification, and archived/active resolution metadata.
-- `statement` owns row references, new-row selection rules, and historical row display; it consumes category IDs and active-choice queries rather than maintaining a second label tree.
+- `statement` owns row references, new-row selection rules, suggestion triggering/display bounds, and historical row display; it consumes category IDs and active option queries rather than maintaining a second label tree.
 - `planning` owns plan targets and copied plan references; it consumes the same IDs and archived resolution.
-- `personalization` owns Settings presentation and profile-scoped preference layout; category controls call `categories` commands and do not store labels separately.
+- `personalization` owns Settings presentation, active locale, themes, and profile-scoped preference layout; category controls call `categories` commands and do not store labels separately.
 - `profile-storage` owns encrypted serialization, migration, and safe replacement. `profiles` scopes the tree to one encrypted profile.
 - `ai-assistant` and `data-exchange` must validate through the same category command contract and must not create archived selections.
 
@@ -58,7 +59,8 @@ categories validation
         v
 Profile payload (category records with stable IDs)
         |
-        +--> active choices for Statement / Planning by kind and parent
+        +--> active choices for Statement / Planning by kind, parent, and trimmed case-folded query
+        +--> complete deterministic candidates for large trees; consumer bounds only display
         +--> resolver by ID for historical rows and plans
         +--> rebuildable projections grouped by ID
 ```
@@ -83,6 +85,7 @@ References from consumers point only to the category `id`. Derived labels and gr
 - Existing row references an archived item: allow display, totals, and unrelated edits; reject selecting an archived replacement for a new reference.
 - Recreate the same visible label after archival: create a new ID and keep prior totals under the old ID.
 - Label edit collision: allow display reuse by ID and surface parent context where helpful; never rewrite references by matching text.
+- Large-tree query edge cases: a query for one type/parent returns every matching active candidate with no fixed count cap; wrong kinds/parents and archived items are excluded; surrounding spaces are trimmed for matching while stored labels remain intact; mixed case matches case-insensitively in Russian and English; no records mutate and no remote request occurs. Statement's two-character threshold and bounded suggestion display are consumer behavior, not a Categories truncation limit.
 - Profile switch while editing Settings: cancel or discard stale category commands through the profile session boundary.
 
 ## Open Decisions
@@ -100,4 +103,4 @@ References from consumers point only to the category `id`. Derived labels and gr
 
 ## Verification Approach
 
-Planned tests cover starter counts and types, parent/child invariants, rename and label-reuse ID preservation, archive resolution from Statement and Planning references, exclusion from new choices, removal classification for leaves and subtrees, duplicate `Other` labels under different parents, and archived row rendering. These are future M1b synthetic-fixture tests, not executed tests of this documentation change.
+Planned tests cover starter counts and types, parent/child invariants, rename and label-reuse ID preservation, archive resolution from Statement and Planning references, exclusion from new choices, removal classification for leaves and subtrees, duplicate `Other` labels under different parents, archived row rendering, and complete filtered option queries over large synthetic trees using Russian/English mixed-case and whitespace input. These are future M1b synthetic-fixture tests, not executed tests of this documentation change.

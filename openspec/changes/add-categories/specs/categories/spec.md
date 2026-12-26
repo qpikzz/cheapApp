@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define editable two-level income and expense category trees for CheapApp, including the minimal starter set, stable identity across renames, archive-based retention of referenced items, and dependent-choice availability for Statement and Planning.
+Define editable two-level income and expense category trees for CheapApp, including the minimal starter set, stable identity across renames, archive-based retention of referenced items, dependent-choice availability, and active option queries for Statement, Planning, large trees, and entry-time suggestions.
 
 ## ADDED Requirements
 
@@ -89,6 +89,20 @@ Child identity and selection SHALL be scoped by parent ID. Different parents MAY
 
 - **WHEN** the user selects an income parent while entering a new income row
 - **THEN** only active income children of that parent are offered as subcategories
+
+### Requirement: Active option queries for large category trees
+
+Categories SHALL provide active option lookup filtered by type, optional parent, and a trimmed, case-folded text query supplied by consumers, returning stable IDs and labels in deterministic order. Queries over large trees MUST NOT impose a fixed category-count limit, mutate records, or silently omit compatible active items before the consumer applies its bounded display.
+
+#### Scenario: Large active tree returns complete filtered candidates
+
+- **WHEN** a profile has a large active tree with categories across both types and several parents and a consumer queries one type and parent
+- **THEN** Categories returns every compatible active candidate with stable IDs and no fixed category-count cap, excludes archived items and other types or parents, and leaves records unchanged
+
+#### Scenario: Trimmed case-folded matching preserves stored labels
+
+- **WHEN** a consumer supplies a text query with surrounding spaces and mixed letter case in the active Russian or English locale
+- **THEN** active options match case-insensitively after trimming, returned labels keep their stored display text, and no remote service request is made
 
 ### Requirement: Valid category edits preserve input
 

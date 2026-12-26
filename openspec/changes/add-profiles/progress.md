@@ -26,7 +26,7 @@
 
 ## Exact commands and outcomes
 
-- `npm run validate:specs` — passed for `add-profiles`; overall command failed only for the 13 untouched placeholder changes.
+- At the Phase 2 authoring point, `npm run validate:specs` — passed for `add-profiles`; overall command failed only for the then-13 untouched placeholder changes. Current Phase 4 results are recorded below.
 - Spec authoring did not run application tests because no application code changed.
 
 ## Task IDs touched
@@ -45,11 +45,33 @@ The profile lifecycle has cross-change dependencies on verified storage replacem
 
 ## Git and review state
 
-Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action. Current Phase 3 state: `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked (see `openspec/memory/index.md`). Phase 2 documentation later passed independent human review for snapshot `ce53043`; this is review evidence only, not M1 implementation or authorization for a new Git action.
+Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Stop for human review before any Git action. Phase 4 state: `main` at `853ed67` tracking `origin/main`; Phase 4 edits are unstaged/untracked (see `openspec/memory/index.md`). The Phase 2 documentation was examined by an independent AI review of a Phase 2 ZIP snapshot, not by a documented human review or a review bound to commit `ce53043`; no human sign-off or Git approval is evidenced.
 
-## Final verification update (2026-12-25T10:08:41+05:00)
+## Phase 3 verification update (historical)
 
 - Ran per-change strict validation: `npm run openspec -- validate add-profiles --type change --strict --no-interactive` — passed ("Change 'add-profiles' is valid").
-- Reran global `npm run validate:specs` — this change passed; overall 4 passed, 13 failed only for untouched placeholder changes with "no deltas".
+- At that verification point, global `npm run validate:specs` passed this change but overall reported 4 passed and 13 failed only for then-placeholder changes with "no deltas"; superseded by the Phase 4 result below.
 - Rechecked `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` — all passed.
 - Native GUI/offline checks and all M1 implementation tests remain NOT RUN; no product code was added.
+
+## Phase 4 review corrections and verification (2026-12-25)
+
+- Corrected review attribution so independent AI review of a Phase 2 ZIP snapshot is not described as human review or commit-bound approval; updated current Git state to `main` at `853ed67` tracking `origin/main` (equal).
+- Per-change strict validation: `npm run openspec -- validate add-profiles --type change --strict --no-interactive` — passed ("Change 'add-profiles' is valid").
+- Global `npm run validate:specs` — this change passed; overall 13 passed, 4 failed only for the 4 remaining placeholder changes with "no deltas" (exit 1).
+- Rechecked `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` (16 modules transformed) — all passed; `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings` passed and `cargo test` discovered zero tests.
+- Static audit: 65 artifacts, 128 requirements, 272 scenarios; no missing artifacts or scenario coverage, no requirement body over 500 characters, no Cyrillic characters, and no broken local Markdown links.
+- Phase 4 edits are unstaged/untracked; nothing staged, committed, pushed, archived, or implemented. Native checks and all M1 tests remain NOT RUN.
+
+## Phase 5 R5.1 reconciliation (2026-12-25)
+
+- Expanded profile switch isolation to close and clear previous-profile open share previews, suggestion overlays, menus, dialogs, and other transient surfaces in addition to UI state, decrypted view data, conversations, and decrypted material.
+- Expanded profile-scoped preferences to cover theme, locale, sidebar state, display currency, map visibility and weighting, support reminders, AI permissions/endpoint preferences, category configuration, planning settings, backup preferences, and other personalization choices; destination profiles show only their own preferences after switch.
+- Updated `proposal.md`, `design.md`, `tasks.md` (revised `3.2`–`3.3`; new `3.5`), `specs/profiles/spec.md`, and `README.md`. Per-change strict validation passes; final global validation and counts are recorded in the Phase 5 verification entry. All tasks remain unchecked; no code or M1 tests exist.
+
+## Phase 5 final verification (2026-12-26)
+
+- Documentation-only reconciliation for this change is complete: all five required artifacts exist, R5.1 ownership and acceptance boundaries are recorded, and no M1 code, live provider call, native smoke, archive, or M1 implementation test was run.
+- `npm run validate:specs` passed 17/17 (`Totals: 17 passed, 0 failed (17 items)`) across 85 required artifacts, 182 requirements, and 433 scenarios. Static audit found no missing artifacts or scenario coverage, no requirement body over 500 characters (maximum 497), no Cyrillic authored documentation, and no broken local Markdown links.
+- `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` (16 modules transformed) passed; `cargo fmt --check`, `cargo check`, and `cargo clippy -- -D warnings` passed; `cargo test` discovered 0 tests, expected for the B0 shell. These are existing B0/tooling checks, not M1 implementation tests.
+- Automated native B01–B04 smoke, real offline launch, resize/close, and Arch Linux/Ubuntu checks remain NOT RUN; the owner-reported manual Windows blank-window observation remains separate. All implementation tasks remain unchecked; human review is required before any Git action.

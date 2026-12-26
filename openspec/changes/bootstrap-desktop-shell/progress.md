@@ -28,7 +28,7 @@ Earlier harness work for this change is recorded in the session history and work
 
 ## Exact commands and outcomes
 
-- `npm run validate:specs` — passed for `bootstrap-desktop-shell`; overall command failed only for the 13 untouched placeholder changes.
+- At the Phase 3 authoring point, `npm run validate:specs` — passed for `bootstrap-desktop-shell`; overall command failed only for the then-13 placeholder changes. The current Phase 4 result is recorded below.
 - Previously in this session: `npm run typecheck` passed; `npm run lint` passed; `npm test` passed (2 files, 28 tests); `node --check tests/native-smoke.mjs` and `node --check tests/native-smoke-lib.mjs` passed.
 
 ## Task IDs touched
@@ -49,20 +49,38 @@ The specification is validated, but B01–B04 remain unverified evidence obligat
 
 ## Git and review state
 
-Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; no staging, committing, pushing, archiving, or M1 implementation was performed. Stop for human review before any Git action. Current Phase 3 state: `main` at `ce53043` tracking `origin/main`; Phase 3 edits are unstaged/untracked (see `openspec/memory/index.md`).
+Branch `main`, Phase 2 authoring base commit `5e0b165`. All edits were unstaged/untracked; no staging, committing, pushing, archiving, or M1 implementation was performed. Stop for human review before any Git action. Current Phase 4 state: `main` at `853ed67` tracking `origin/main`; Phase 4 edits are unstaged/untracked (see `openspec/memory/index.md`).
 
-## Final verification update (2026-12-25T10:08:41+05:00)
+## Phase 3 verification update (historical)
 
 - Ran per-change strict validation: `npm run openspec -- validate bootstrap-desktop-shell --type change --strict --no-interactive` — passed ("Change 'bootstrap-desktop-shell' is valid").
-- Reran global `npm run validate:specs` — this change passed; overall 4 passed, 13 failed only for untouched placeholder changes with "no deltas".
+- At that verification point, global `npm run validate:specs` passed this change but overall reported 4 passed and 13 failed only for then-placeholder changes with "no deltas"; superseded by the Phase 4 result below.
 - Reran `npm run build` — passed (strict typecheck + Vite production build; 16 modules transformed).
 - Rechecked `npm run typecheck`, `npm run lint`, and `npm test` (2 files, 28 tests) — all passed.
 - Rust checks: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings` passed; `cargo test` discovered zero tests (expected at B0), reported honestly.
 - Native dev/built smoke and real offline launch remain NOT RUN as of this 10:08 verification point; no human had yet recorded a native window observation in this section. The later owner-reported manual observation is recorded below.
 
-## Review and owner-reported manual observation (2026-12-25, Phase 3)
+## Review and owner-reported manual observation (2026-12-25, Phase 3; attribution corrected in Phase 4)
 
-- Phase 2 documentation passed independent human review for committed snapshot `ce53043`. That review is documentation-review evidence only; it is not an implementation, native verification, or authorization for a new Git action.
+- The Phase 2 documentation was examined by an independent AI review of a Phase 2 ZIP snapshot, not by a documented human review or a review bound to commit `ce53043`. No human sign-off or Git approval is evidenced; that review covers documentation only and does not verify implementation or native behavior.
 - The project owner reported manually launching CheapApp on Windows and observing the expected blank window on 2026-12-25.
 - This is **owner-reported manual observation only**. It is not an automated harness run, built-binary smoke, offline-network verification, resize/minimize/restore/close verification, DOM-mount re-inspection, or Linux evidence.
 - Automated Windows native dev/built smoke, real offline launch observation, resize/close checks, Arch Linux, and Ubuntu checks remain NOT RUN in the repository evidence record. Preserve GAP-001, GAP-003, GAP-005, and the per-target verification requirements.
+- The Phase 3 independent AI review examined the Phase 3 ZIP snapshot and assigned corrections R1–R6; it is not human sign-off or approval of any commit.
+
+## Phase 4 review corrections and verification (2026-12-25)
+
+- Corrected review attribution and current Git state in this log; the owner-reported manual Windows blank-window observation remains separate from automated native evidence and all B01–B04 native checks remain NOT RUN.
+- Per-change strict validation: `npm run openspec -- validate bootstrap-desktop-shell --type change --strict --no-interactive` — passed ("Change 'bootstrap-desktop-shell' is valid").
+- Global `npm run validate:specs` — this change passed; overall 13 passed, 4 failed only for the 4 remaining placeholder changes with "no deltas" (exit 1).
+- Rechecked `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` (16 modules transformed) — all passed; `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings` passed and `cargo test` discovered zero tests.
+- Static audit: 65 artifacts, 128 requirements, 272 scenarios; no missing artifacts or scenario coverage, no requirement body over 500 characters, no Cyrillic characters, and no broken local Markdown links.
+- Branch `main` at `853ed67` tracking `origin/main` (equal); Phase 4 edits are unstaged/untracked, and nothing was staged, committed, pushed, archived, or implemented.
+- Native dev/built smoke, real offline launch, resize/close, and Arch Linux/Ubuntu checks remain NOT RUN. All planned tasks remain unchecked; no product code was added.
+
+## Phase 5 final verification (2026-12-26)
+
+- Documentation-only reconciliation for this change is complete: all five required artifacts exist, R5.1 ownership and acceptance boundaries are recorded, and no M1 code, live provider call, native smoke, archive, or M1 implementation test was run.
+- `npm run validate:specs` passed 17/17 (`Totals: 17 passed, 0 failed (17 items)`) across 85 required artifacts, 182 requirements, and 433 scenarios. Static audit found no missing artifacts or scenario coverage, no requirement body over 500 characters (maximum 497), no Cyrillic authored documentation, and no broken local Markdown links.
+- `npm run typecheck`, `npm run lint`, `npm test` (2 files, 28 tests), and `npm run build` (16 modules transformed) passed; `cargo fmt --check`, `cargo check`, and `cargo clippy -- -D warnings` passed; `cargo test` discovered 0 tests, expected for the B0 shell. These are existing B0/tooling checks, not M1 implementation tests.
+- Automated native B01–B04 smoke, real offline launch, resize/close, and Arch Linux/Ubuntu checks remain NOT RUN; the owner-reported manual Windows blank-window observation remains separate. All implementation tasks remain unchecked; human review is required before any Git action.

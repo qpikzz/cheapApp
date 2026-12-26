@@ -1,6 +1,6 @@
 # Tasks: add-profiles
 
-All tasks are planned M1a work and remain unchecked. No profile code or M1 test exists at B0.
+All tasks are planned M1a work and remain unchecked. No profile code or M1 test exists during Phase 5 documentation reconciliation.
 
 ## 1. Profile model and identity
 
@@ -18,9 +18,10 @@ All tasks are planned M1a work and remain unchecked. No profile code or M1 test 
 ## 3. Switch and profile isolation
 
 - [ ] 3.1 Introduce profile ID plus session-generation tokens on asynchronous requests; cancel or invalidate previous-profile work on switch. Verify with delayed quote and AI request fixtures that late responses cannot write or render into the new profile.
-- [ ] 3.2 Clear previous-profile UI state, conversations, temporary view data, and decrypted material on switch, exit, and close. Verify with synthetic profile fixtures and UI state assertions.
-- [ ] 3.3 Keep theme, category configuration, planning settings, display currency, backup preferences, AI permissions, and support preferences profile-scoped; verify switching between profiles with different preferences shows no leakage.
+- [ ] 3.2 Clear previous-profile UI state, conversations, temporary view data, open share previews, suggestion overlays, menus/dialogs, and decrypted material on switch, exit, and close. Verify with synthetic profile fixtures and UI state assertions.
+- [ ] 3.3 Keep theme, locale, sidebar state, display currency, map visibility and weighting, support reminders, AI permissions and endpoint preferences, category configuration, planning settings, backup preferences, and support preferences profile-scoped; verify switching between profiles with different preferences shows no leakage.
 - [ ] 3.4 Exercise A18 with in-flight proposal or quote requests during a profile switch and confirm no prior-profile mutation or private conversation appears in the destination profile.
+- [ ] 3.5 Verify two profiles differing in locale, sidebar state, map visibility/weighting, support reminders, AI permissions, and open share preview/suggestion overlay show only the destination's preferences after switch and no carried transient surface or reminder state.
 
 ## 4. Portable profile workflow
 

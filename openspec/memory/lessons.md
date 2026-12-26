@@ -75,3 +75,67 @@ Each entry records a symptom, cause, fix, and prevention. Legacy entries are exp
 - **Cause**: Manual observation can easily be folded into a generic "native verified" claim even though it covers a different method and narrower scope.
 - **Fix**: Record the owner-reported manual Windows blank-window observation in the B0 progress and memory, explicitly labeling it as manual and preserving automated/built/offline/resize/close/Linux gaps.
 - **Prevention**: Name the observer, method, host, and scope for every native claim; never let manual observation satisfy automated harness scenarios or per-target verification requirements.
+
+### LES-011 — ZIP-snapshot review was overstated as commit-bound human approval
+
+- **Symptom**: Progress and memory stated that Phase 2 documentation passed independent human review for committed snapshot `ce53043`, although the earlier review examined a Phase 2 ZIP snapshot and no human sign-off or commit approval is documented.
+- **Cause**: Review scope was conflated with Git identity and human approval; the reviewed artifact was a ZIP snapshot, not a commit or a human sign-off record.
+- **Fix**: Phase 4 corrected bootstrap, profiles, profile-storage, backup, roadmap, and memory wording to identify independent AI ZIP review, avoid commit-bound or human-signoff claims, and retain the owner's manual observation separately.
+- **Prevention**: Record review type, reviewer, artifact snapshot, and scope precisely; never bind a review to a commit or describe it as human approval without explicit evidence.
+
+### LES-012 — Windows ZIP separators break POSIX-compatible extraction
+
+- **Symptom**: The Phase 3 review archive stored Windows backslashes in nested entry names, so a POSIX-compatible ZIP reader could treat paths as flat or fail to extract nested files.
+- **Cause**: The packaging step used host-default separators instead of archive-standard forward slashes.
+- **Fix**: Phase 4 packaging emits forward-slash repository-relative paths with exact case, keeps the ZIP outside the repository, and verifies entry names and extraction with Python's `zipfile` module.
+- **Prevention**: Normalize every archive member name to a POSIX-style relative path, reject absolute/backslash names, and verify extraction using a POSIX-compatible reader before handoff.
+
+### LES-013 — Automatic closure side effects were conflated with intentional corrections
+
+- **Symptom**: Phase 4 review R2 found closed-month wording that could be read as requiring closure or recalculation itself to touch Statement rows, while intentional edits still needed audit and confirmation behavior.
+- **Cause**: Automatic month-status transitions and deliberate user row actions shared one vague "closed-month correction" description.
+- **Fix**: Requirements, design, tasks, and project/memory text now state that automatic closure and recalculation never mutate rows or observations; intentional add/edit/delete/duplicate/date-move/import/undo actions warn, check source and destination months, use one batch confirmation, and apply only requested changes on confirm.
+- **Prevention**: Separate system-initiated invariant maintenance from user-initiated mutations in every workflow with derived status or caches.
+
+### LES-014 — "Last three closed months" left the historical endpoint ambiguous
+
+- **Symptom**: Phase 4 review R4 observed that Q03's three-closed-month average did not define whether the window ends at the selected month, the current month, or another anchor, and a later month could appear to change earlier coverage.
+- **Cause**: An owner decision fixed window size, but an implementation endpoint was written as if it were fully specified.
+- **Fix**: Adopt and clearly label a proposed selected-period default (selected month if closed, otherwise most recent closed month before it), preserve Q03/incomplete-history rules, and record it as DEC-014 pending human review.
+- **Phase 5 outcome**: The owner accepted the selected-period anchor; DEC-014 and memory now treat it as accepted for M1 specification while implementation tests remain pending.
+- **Prevention**: Distinguish owner-decided policy from implementation defaults explicitly; give period-based formulas a named, testable anchor.
+
+### LES-015 — Prototype reference was not a license to import code, assets, or behavior outside scope
+
+- **Symptom**: The R5.1 HTML/SVG reference described a rich browser prototype, including min-width, sample values, and SVG artwork, while B0 requires a blank window and the repository must avoid importing unreviewed prototype assets or code.
+- **Cause**: Treating a visual/interaction reference as an implementation package would have expanded B0 scope and risked provenance or asset-license problems.
+- **Fix**: Phase 5 used the reference only to author specifications, design-system documentation, and memory decisions; the Pocket SVG stays external, the prototype zip is ignored and outside authored changes, and no prototype code or sample data entered the repository.
+- **Prevention**: State the reference artifact's role explicitly and separate design intent from implementation authorization; import assets only after explicit owner direction and provenance review.
+
+### LES-016 — Shared R5.1 behaviors can contradict across owning specs unless mapped together
+
+- **Symptom**: Support/Share geometry, Planning support eligibility, equity classification/weighting, AI permissions, and theme/locale state span several capabilities; addressing one spec in isolation can leave stale rules in another owner.
+- **Cause**: A visible surface consumes contracts owned by multiple domains (Dashboard/Support/Planning, Holdings/Market Data/Dashboard, Personalization/Settings/Profiles/AI).
+- **Fix**: Phase 5 reconciled architecture, security, product, traceability, and the affected specs together; DEC-015–DEC-022 and the traceability table map each cross-capability rule to owning requirements and named scenarios.
+- **Prevention**: For each shared surface, identify the data owner, layout/UI owner, preference owner, and failure boundary; update every consumer and trace the exact requirement/scenario names before claiming consistency.
+
+### LES-017 — An unresolved external destination must not become a fabricated link
+
+- **Symptom**: Support service visibility and reviewed destination URL are separate concerns; OQ-015 leaves the provider/destination choice open, which could tempt placeholder or invented payment links.
+- **Cause**: Rendering the visible service actions requires a URL, but visibility does not prove that a reviewed destination exists.
+- **Fix**: DEC-021 and the support scenarios keep each service selectable/hideable independently and show it unavailable or omitted without a reviewed URL; no guessed URL, payment processing, or callback is allowed.
+- **Prevention**: Model external destinations as reviewed configuration with explicit unavailable states; never synthesize URLs from names or local financial state.
+
+### LES-018 — Passing global spec validation did not refresh historical memory and entry documents
+
+- **Symptom**: After all 17 changes passed strict validation, several memory/entry documents still reported 13 populated changes, 4 placeholders, and pending OQ-003/IR-002 decisions.
+- **Cause**: Phase 4/partially updated Phase 5 edits concentrated on specs/project docs while secondary summaries retained pre-Phase 5 counts.
+- **Fix**: Phase 5 reconciliation updates memory index, known issues, lessons, conventions, decisions, traceability, root entry docs, and progress logs against the current 85/182/433 totals, resolved questions, and final check outcomes.
+- **Prevention**: Treat counts, statuses, and decision states as cross-file assertions; search for stale numbers and placeholder wording across every documentation layer after global validation, not only the files just edited.
+
+### LES-019 — Accepted design decisions are still not implementation or execution evidence
+
+- **Symptom**: Phase 5 resolved several policy/default questions and recorded detailed R5.1 specifications, which could be misreported as implemented M1 behavior or executed tests.
+- **Cause**: Owner/reviewer acceptance of a direction is a specification status, not code, test, review, or release evidence.
+- **Fix**: DEC-014–DEC-022 are marked accepted for M1 specification and planning only; all M1 tasks remain unchecked, actual planned tests are not created, and no application source or live provider request was added.
+- **Prevention**: Keep accepted-decision, specified, implemented, tested, and reviewed states distinct in every report; planned verification remains a future obligation.

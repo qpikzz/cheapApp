@@ -68,26 +68,41 @@ Only credit accounts SHALL permit a negative balance; debit and savings MUST rej
 
 ### Requirement: Dated valuation and incomplete inputs
 
-Account value on date D SHALL use the dated cash balance or Holdings position values converted by Currencies using valuation-date rates. A missing observation, price, or conversion rate MUST mark the affected account or total incomplete and MUST NOT be treated as zero; revaluation MUST NOT create statement income.
+Account value on date D SHALL use the dated cash balance or Holdings position values converted by Currencies at valuation-date rates. For holding accounts, unknown quantity stays unknown, known zero quantity contributes exactly zero without a quote or FX rate, and positive quantity requires valid price and conversion; missing inputs MUST mark dependent valuations incomplete, not zero. Revaluation MUST NOT create statement income.
 
 #### Scenario: A11 account revaluation stays out of income
 
 - **WHEN** a USD 1,000 account revalues at RUB 95 per USD in a RUB-based profile
 - **THEN** the account value becomes RUB 95,000 and the RUB 5,000 change is absent from statement income and expense
 
-#### Scenario: A21 inaccessible holding price leaves capital incomplete
+#### Scenario: A21 inaccessible positive holding price leaves capital incomplete
 
-- **WHEN** no usable price exists for a holding in a brokerage or crypto account
+- **WHEN** no usable price exists for a positive holding in a brokerage or crypto account
 - **THEN** that account and dependent capital totals are marked incomplete, no synthetic zero price is used, and other features remain usable
+
+#### Scenario: Known zero holding contributes zero without price or FX
+
+- **WHEN** a holding account's latest dated quantity is zero on date D and no usable quote or FX rate exists
+- **THEN** that position contributes exactly zero, the closed position alone does not mark the account or capital totals incomplete, and no price is fabricated
+
+#### Scenario: Incomplete holding does not hide complete accounts
+
+- **WHEN** one brokerage or crypto position is unknown, stale, or missing a conversion while another account has complete dated inputs
+- **THEN** the complete account remains usable and displays its value, while only totals depending on the incomplete holding are marked incomplete
 
 ### Requirement: Holdings account valuation boundary
 
-Brokerage and crypto accounts SHALL derive current and historical value from dated asset quantities and normalized prices owned by Holdings and conversions owned by Currencies. They MUST NOT accept a manually entered portfolio total and MUST NOT fabricate a value when positions, prices, or conversions are unavailable.
+Brokerage and crypto accounts SHALL derive current and historical value from dated asset quantities and normalized prices owned by Holdings and conversions owned by Currencies. Known zero quantity contributes zero without price or FX, unknown quantity stays unknown, and positive quantity requires valid price and conversion. They MUST NOT accept a manually entered portfolio total or fabricate unavailable values.
 
 #### Scenario: Manual portfolio total is rejected for a holding account
 
 - **WHEN** a user attempts to enter a manual total value for a brokerage or crypto account instead of asset quantities
 - **THEN** CheapApp rejects the total input and requires dated asset quantities through Holdings
+
+#### Scenario: Closed holding account needs no quote to show zero
+
+- **WHEN** every position in a holding account has a latest dated quantity of zero and no usable quote exists
+- **THEN** the holding account value is exactly zero and complete without a fabricated price, while a position before its first quantity observation remains unknown
 
 ### Requirement: Account charts and debt presentation
 
@@ -102,6 +117,20 @@ Accounts SHALL show total and per-account value, type icons, share, an allocatio
 
 - **WHEN** an interval has too few genuine dated values to determine open, high, low, and close
 - **THEN** CheapApp does not show a candlestick for that interval and fabricates no intraday values
+
+### Requirement: Account list editor and chart controls
+
+Accounts SHALL present each account's signed change and share, type icon, and editable color, MUST open the account editor from its row, and MUST place the add-account action below the accounts list and charts below the accounts. Line and candlestick controls MUST expose accessible labeled glyphs, and identity or sign MUST NOT depend on color or chart glyph alone.
+
+#### Scenario: Account row opens editor and add action sits below the list
+
+- **WHEN** the user activates an account row and edits its display color
+- **THEN** the account editor opens for that account, the color updates without changing observations or native currency, and the add-account action remains below the list
+
+#### Scenario: Line and candlestick controls have accessible labeled glyphs
+
+- **WHEN** a keyboard or screen-reader user reaches the chart controls for an account with enough genuine observations for both views
+- **THEN** line and candlestick options expose accessible labels and glyphs, the selected view is conveyed by more than color, and switching views leaves account facts unchanged
 
 ### Requirement: Selectable period absolute and percentage change
 

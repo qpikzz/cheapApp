@@ -1,6 +1,6 @@
 # Tasks: add-categories
 
-All tasks are planned M1b work and remain unchecked. No category code or M1 test exists during Phase 3 documentation authoring.
+All tasks are planned M1b work and remain unchecked. No category code or M1 test exists during Phase 5 documentation reconciliation.
 
 ## 1. Category model and starter set
 
@@ -27,6 +27,8 @@ All tasks are planned M1b work and remain unchecked. No category code or M1 test
 - [ ] 4.1 Expose active category queries by kind and parent plus historical resolution by ID for Statement and Planning; verify archived choices never appear in new-entry suggestions.
 - [ ] 4.2 Test actionable errors for blank labels, missing/wrong-kind parents, unsupported depth, unknown IDs, and stale profile sessions; verify input is preserved after rejection.
 - [ ] 4.3 Add integration fixtures combining archived categories with Statement totals and copied Plan references using synthetic data only.
+- [ ] 4.4 Implement active option queries filtered by kind, optional parent, and trimmed case-folded text query in the active Russian/English locale; return complete compatible candidates with stable IDs and stored labels, deterministically, without a fixed category-count cap, mutation, or network request.
+- [ ] 4.5 Test a large synthetic tree across both types and several parents: no silent omission before the consumer bounds display, archived and wrong-kind/wrong-parent exclusions, surrounding-whitespace trimming with stored-label preservation, and Statement's consumer-owned two-character suggestion activation.
 
 ## 5. Documentation and review
 

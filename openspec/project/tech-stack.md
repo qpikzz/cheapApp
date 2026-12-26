@@ -6,7 +6,7 @@ This document records the actual B0 toolchain, commands, reasons, platform diffe
 
 - **B0 desktop shell**: implemented and buildable (Tauri 2 + Rust + React + strict TypeScript + Vite + npm).
 - **Phase 1 documentation**: present (this document and related project/memory documents).
-- **OpenSpec change specifications**: nine changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) have complete artifacts and strict-validated delta specs (45 required artifacts). The other 8 changes home only `.openspec.yaml` and a placeholder `README.md`; their proposal, design, tasks, progress log, and delta spec remain **pending later phases**. Do not treat placeholder directories as completed specs.
+- **OpenSpec change specifications**: all 17 changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) have complete artifacts and strict-validated proposal deltas (85 required artifacts, 182 requirements, 433 scenarios). No placeholder change remains; validation passing does not imply implementation.
 - **M1 product capabilities**: documented as planned only; no M1 feature dependencies are installed and no M1 code exists.
 
 ## 2. Actual B0 versions and tested host
@@ -43,7 +43,7 @@ Manifest ranges in `package.json` are caret/tilde ranges for ordinary dependenci
 
 ### Observed verification results on the B0 host
 
-The following actual results were observed on the B0 host (Phase 1–Phase 3 authoring):
+The following actual results were observed on the B0 host (Phase 1–Phase 5 documentation authoring and verification):
 
 | Command | Result | Notes |
 |---|---|---|
@@ -54,7 +54,7 @@ The following actual results were observed on the B0 host (Phase 1–Phase 3 aut
 | `cargo check --manifest-path src-tauri/Cargo.toml` | Passed (exit 0) | Rust shell compiles |
 | `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings` | Passed (exit 0) | No warnings in shell |
 | `npm run lint` | Passed after fixes | `eslint . --max-warnings 0`; Node globals fix in `eslint.config.js` |
-| `npm run validate:specs` | 9 passed, 8 failed | Strict validation passes for the nine populated changes; the 8 placeholder changes fail with "Change must have at least one delta" |
+| `npm run validate:specs` | 17 passed, 0 failed | Strict validation passes for all 17 populated proposed changes (85 artifacts, 182 requirements, 433 scenarios); no placeholder remains |
 | Owner-reported manual launch | Reported observed on Windows | Project owner reported manually launching and observing the expected blank window; not automated native/built/offline/resize/close/Linux evidence |
 | Native dev shell and built-binary smoke | Not run | Requires an interactive graphical host; record actual per-target evidence in the B0 progress log (pending) |
 
@@ -126,7 +126,7 @@ Notes:
 
 - `npm run build` is typecheck plus production frontend build; it does not compile Rust.
 - `npm test` is one-shot Vitest; `test:watch` is interactive.
-- `npm run validate:specs` passes strict validation for the nine populated changes and fails only for the 8 remaining placeholder changes with "no deltas". The overall command is not passing; do not suppress failures for populated changes.
+- `npm run validate:specs` passes strict validation for all 17 populated changes (`bootstrap-desktop-shell` and 16 `add-*` changes); no placeholder remains. Passing validation covers proposal structure, requirement/scenario form, and scenario symmetry only, not implementation or executed M1 tests.
 - `cargo test` currently discovers zero Rust tests because B0 Rust code is only the shell entry point; report that honestly rather than claiming Rust test coverage.
 
 ## 5. Repository tooling configuration

@@ -4,11 +4,11 @@ CheapApp is a local-first personal budgeting desktop application. The name plays
 
 ## Current status
 
-The repository is at **B0 bootstrap plus Phase 1 documentation, Phase 2 specification authoring, and Phase 3 financial-core specification authoring**:
+The repository is at **B0 bootstrap plus Phase 1 documentation and Phase 2–5 specification authoring**:
 
 - **Implemented**: a Tauri 2 desktop shell that opens one native window titled `CheapApp` with an intentionally blank, neutral client area. It mounts a single empty React root, has local build tooling, has a non-vacuous blank-root test suite, and includes a repeatable native smoke procedure. Frontend/unit/compile checks pass. The project owner reported manually launching the app on Windows and observing the expected blank window; automated native dev/built, offline, resize/close, and Linux checks remain unrecorded per target.
 - **Documented in Phase 1**: repository rules, project foundation documents under `openspec/project/`, and durable memory under `openspec/memory/`.
-- **Populated in Phases 2–3**: complete change artifacts and strict-validated delta specs for nine changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (45 required artifacts). The remaining 8 proposed M1 changes (`add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) still contain only placeholder metadata and README files pending later phases.
+- **Populated in Phases 2–5**: complete change artifacts and strict-validated delta specs for all 17 changes: `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, and `add-support` (85 required artifacts, 182 requirements, 433 scenarios); no placeholder change remains.
 - **Not implemented**: every M1 product feature. No welcome page, sidebar, dashboard, profile wizard, demo grid, onboarding, theme switcher, storage engine, quote fetcher, AI integration, or donation banner exists in the B0 application.
 
 See [openspec/project/roadmap.md](openspec/project/roadmap.md) for milestones and [openspec/project/traceability.md](openspec/project/traceability.md) for the capability, owner-decision, and acceptance-scenario inventory.
@@ -100,7 +100,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-`npm run validate:specs` passes strictly for the nine populated changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) and reports "no deltas" for the 8 remaining placeholder changes. Overall run status is failure until those 8 are populated; do not report the global command as passing.
+`npm run validate:specs` passes strictly for all 17 populated changes (85 required artifacts, 182 requirements, 433 scenarios; no placeholders). Strict validation covers proposal structure, requirement/scenario form, and scenario symmetry only; it does not prove implementation or executed M1 tests.
 
 Native smoke instructions, including optional Windows WebView2 DOM assertions, are in [tests/native/README.md](tests/native/README.md).
 
@@ -111,12 +111,12 @@ Native smoke instructions, including optional Windows WebView2 DOM assertions, a
 - **Blank window does not open on Windows**: verify the WebView2 Runtime is installed. Runtime and navigation errors are failures, not intentional blankness.
 - **Linux build complains about webkit or gtk headers**: install the WebKitGTK 4.1 and related Tauri prerequisites for that distribution, then rerun `cargo check` and `npm run tauri dev`.
 - **`npm ci` fails**: confirm Node.js is within the supported range (`>=22.20.0`, tested `24.19.0`) and that `package-lock.json` is present and unmodified.
-- **OpenSpec validation fails**: expect "no deltas" only for the 8 still-placeholder changes. Failures for the nine populated changes are real blockers and must not be suppressed.
+- **OpenSpec validation fails**: a failure for any populated change is a real blocker and must not be suppressed. The current repository expects 17/17 populated changes passing strict validation.
 - **A blank window appears unexpectedly blank during development**: intentional B0 blankness contains one mounted `main[data-testid="cheapapp-blank-root"]` with zero children and no console errors. A blank screen caused by a panic, failed navigation, or JavaScript exception is a failure.
 
 ## Planned product features (not implemented)
 
-The public MVP is planned as 16 proposed M1 capability changes. Eight M1 capability changes (`add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) plus the B0 shell change are authored as proposed changes; nothing in this table is implemented:
+The public MVP is planned as 16 proposed M1 capability changes. All 16 (`add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`, `add-planning`, `add-budget-summary`, `add-market-data`, `add-dashboard`, `add-personalization`, `add-data-exchange`, `add-ai-assistant`, `add-support`) plus the B0 shell change are authored as proposed changes; nothing in this table is implemented:
 
 | Milestone | Capabilities |
 |---|---|
@@ -133,9 +133,10 @@ See [openspec/project/product.md](openspec/project/product.md) for boundaries, v
 - CheapApp is local-first. No mandatory server, hosted user account, telemetry, cloud sync, local HTTP backend, or central API key is required.
 - The B0 blank shell does not create a user profile, does not make provider requests, and does not transmit financial data.
 - The planned profile is one portable encrypted file. Secrets and plaintext keys must never be stored in Git, fixtures, memory, logs, or prompts.
-- Network services are optional and client-initiated. Market-data providers must never receive account quantities, balances, statement rows, filenames, or credentials.
+- Network services are optional and client-initiated. Market-data providers must never receive account quantities, balances, statement rows, filenames, or credentials. Rendering support must not contact a provider; only explicit activation opens a reviewed external URL without financial/profile state.
 - AI is optional and permissioned per field or group; its integration belongs to M1 and requires explicit user confirmation before applying any proposed mutation.
-- Exported XLSX files are outside encrypted profile protection and must be labeled as plaintext.
+- XLSX exports are plaintext derived files outside encrypted profile protection. The planned local PNG Share image is derived disclosable content built from an allowlisted preview snapshot only, with no desktop screenshot, hidden text, raw transaction rows, identifiers, paths, or AI context; neither format is uploaded automatically.
+- UI localization supports Russian and English from launch per profile; repository authoring remains English.
 
 ## Repository map
 
@@ -148,9 +149,10 @@ openspec/
   config.yaml              OpenSpec schema, context, and artifact rules
   CheapApp-Master-Spec.md  Supplied master specification
   CheapApp-Phase-1-Review.md  Phase 1 review and Phase 2 handoff
+  CheapApp-Phase-3-Review.md  Phase 3 review and Phase 4 assignment
   project/                 Product, stack, architecture, security, design, roadmap, traceability
   memory/                  Handoff index, decisions, lessons, known issues, conventions
-  changes/                 bootstrap-desktop-shell + 16 add-* changes (9 populated, 8 placeholders)
+  changes/                 bootstrap-desktop-shell + 16 add-* changes (17 total: all populated and strict-validated)
   specs/                   Verified baseline specs only (currently empty)
   changes/archive/         Completed and synchronized changes only (currently empty)
 src/                       React and strict TypeScript B0 frontend
@@ -160,4 +162,4 @@ tests/                     Vitest blank-root tests and native smoke procedures
 
 ## Contribution entry point
 
-Read [AGENTS.md](AGENTS.md) first, then [openspec/RULES.md](openspec/RULES.md) and [openspec/memory/index.md](openspec/memory/index.md). All authored repository documentation is English only. Do not implement M1 features during B0. Any commit, push, publication, or Git index change requires explicit human authorization for that specific action after the required review package is presented. Do not report an artifact as complete without verifying its existence and substantive content.
+Read [AGENTS.md](AGENTS.md) first, then [openspec/RULES.md](openspec/RULES.md) and [openspec/memory/index.md](openspec/memory/index.md). All authored repository documentation is English; the product UI is specified in Russian and English from launch. Do not implement M1 features during B0. Any commit, push, publication, or Git index change requires explicit human authorization for that specific action after the required review package is presented. Do not report an artifact as complete without verifying its existence and substantive content.

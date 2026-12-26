@@ -83,7 +83,7 @@ A failed unlock due to a wrong password or damaged profile SHALL show a neutral 
 
 ### Requirement: Profile switch isolation
 
-On a profile switch, CheapApp SHALL clear the previous profile's UI state and decrypted view data, cancel or isolate in-flight requests, and prevent late responses from mutating the destination profile or leaking private conversations. Theme, category configuration, planning settings, and other preferences MUST remain isolated per profile.
+On a profile switch, CheapApp SHALL clear the previous profile's UI state, decrypted view data, open share previews, and transient overlays, cancel or isolate in-flight requests, and prevent late responses from mutating the destination or leaking private conversations. Theme, locale, sidebar, map visibility or weighting, support reminders, AI permissions, category configuration, planning settings, and other preferences MUST remain isolated per profile.
 
 #### Scenario: A18 in-flight request cannot cross a profile switch
 
@@ -94,6 +94,11 @@ On a profile switch, CheapApp SHALL clear the previous profile's UI state and de
 
 - **WHEN** two profiles are configured with different themes, category configurations, or planning settings and the user switches between them
 - **THEN** the destination profile displays only its own theme and settings with no leakage from the previous profile
+
+#### Scenario: R5.1 preferences and transient surfaces stay profile scoped
+
+- **WHEN** two profiles differ in locale, sidebar state, map visibility or weighting, support reminders, and AI permissions and one has an open share preview or suggestion overlay
+- **THEN** the switch closes and clears transient surfaces, and the destination profile shows only its own preferences, reminders, and permissions
 
 #### Scenario: Late responses are rejected after switch
 

@@ -1,6 +1,6 @@
 # CheapApp product specification
 
-This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. Nine changes (`bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, `add-holdings`) are specified and strict-validated; the other 8 proposed changes remain placeholders. Status: **Phases 1–3 documentation complete; nine specifications authored; implementation is not complete.**
+This document records product intent and MVP boundaries from `openspec/CheapApp-Master-Spec.md`. It is authoritative for product understanding, while capability-level behavior lives in the OpenSpec change specifications. All 17 changes (`bootstrap-desktop-shell` and the 16 `add-*` additions) are populated with complete required artifacts (85 artifacts, 182 requirements, and 433 scenarios) and pass strict validation; no placeholder remains. Status: **Phase 5 R5.1 documentation authoring, repository reconciliation, and final documentation verification are complete (2026-12-26); human review is pending; product implementation is not complete.**
 
 ## 1. Product identity
 
@@ -13,7 +13,7 @@ Two deliverables exist in this repository:
 | B0 bootstrap | One native window with an intentionally blank client area, build tooling, checks, tests, agent workflow, and project documentation | Actual setup, exact versions, verification evidence, and limitations |
 | M1 product | No user-facing features | All future MVP capabilities, including edge cases, interfaces, acceptance examples, and dependencies |
 
-**B0 status**: the blank shell, local tooling, and Phase 1 foundation documents exist. Complete change artifacts now exist for `bootstrap-desktop-shell`, `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-currencies`, and `add-holdings` (45 required artifacts); the remaining 8 proposed change directories are placeholders. No M1 feature is implemented. The project owner reported manually launching on Windows and observing the expected blank window; automated native/built/offline/resize/close/Linux evidence remains pending.
+**B0 status**: the blank shell, local tooling, and foundation documents exist. All 17 change directories are populated with the five required artifacts each (85 artifacts total: 182 requirements, 433 scenarios), strict validation passes 17/17, and no placeholder remains. No M1 feature is implemented and all implementation tasks remain unchecked. The project owner reported manually launching on Windows and observing the expected blank window; automated native/built/offline/resize/close/Linux evidence remains pending.
 
 ## 2. User problem and legacy workflow
 
@@ -62,7 +62,7 @@ The following are explicitly outside B0 and/or the public MVP. They must not be 
 - **Budget summary**: display suggested amounts only; never transfer money, create postings, or adjust account history.
 - **Profile**: no idle logout or OS-lock automatic logout in MVP. No server reset, secret backdoor, hardware binding, compulsory keyfile, or promised recovery.
 - **Data exchange**: no universal workbook mapping, arbitrary workbook inference, formula execution, macros, external links, ODS import, or bank-export adapters in MVP. Imports use strict prepared XLSX and CSV templates only.
-- **Personalization**: no layout customization or theme editor in MVP. Navigation and layout stay fixed; themes change visual tokens only.
+- **Personalization**: no layout customization or arbitrary theme editor in MVP. Navigation and layout stay fixed; themes change visual tokens, and custom accent editing is limited to Light/Dark.
 - **Support**: no subscriptions, paid feature gates, unsolicited modals, notifications, or external transmission of financial state.
 - **Architecture**: no mandatory server, hosted accounts, telemetry, cloud sync, local HTTP backend, central API key, or SQL database for the agreed portable JSON profile format.
 - **Roadmap exclusions**: do not reintroduce explicitly rejected features as promised roadmap items. Possible later work is limited to layout customization, theme editor, mobile client, trade ledger/investment performance, and additional import adapters.
@@ -86,9 +86,9 @@ The following are explicitly outside B0 and/or the public MVP. They must not be 
 | Allocation share | Editable monthly percentage assigned to a destination account for surplus recommendations. A complete allocation totals exactly 100%. |
 | Recommended top-up | Suggested amount `max(0, actual delta) × share / 100`; displayed only, never transferred. |
 | Reserve account | An account individually selected for months-of-coverage calculations, independent from total capital. |
-| Months of coverage | Primary: selected reserve capital at the relevant date divided by the selected month's actual expenses. Secondary: selected reserve capital divided by average monthly expenses across the last three closed months. |
-| Closed month | A month automatically closed on the first day of the following month; edits require a warning and recalculate affected reports. |
-| Theme | Visual token set applied per profile. MVP ships Light, Dark, Y2K, Premium, and Cosmos with a fixed layout. |
+| Months of coverage | Primary: selected reserve capital at the relevant date divided by the selected month's actual expenses. Secondary: selected reserve capital divided by average monthly expenses for the three calendar months ending at the accepted anchor (selected month if closed, otherwise most recent closed month before it; DEC-014/IR-002). |
+| Closed month | A month automatically closed on the first day of the following month; closure and recalculation never mutate rows or observations. Intentional row changes affecting it require a warning and recalculate affected reports. |
+| Theme | Visual token set applied per profile. MVP ships Light, Dark, Y2K, Premium, and Cosmos together with a fixed layout; custom accent editing applies only to Light/Dark. |
 | Financial band | Optional concept of USD wealth bands distinct from transaction categories; purpose and semantics remain open and must not be used for pricing or targeting. |
 
 ## 6. Main workflows
@@ -97,18 +97,18 @@ The following are explicitly outside B0 and/or the public MVP. They must not be 
 
 1. Open a profile by file path and enter its password. Reopening always requests the password.
 2. Select, create, rename, switch, or manually exit profiles. Closing the application ends access. There is no idle or OS-lock logout in MVP.
-3. Switching clears previous UI state and prevents late requests from writing into another profile.
+3. Switching clears previous UI state, decrypted view data, open share previews, suggestion overlays, and other transient surfaces, and prevents late requests from writing into another profile.
 4. A failed unlock exposes no profile contents.
-5. Keep theme, category configuration, planning settings, and preferences isolated per profile.
+5. Keep theme, locale, sidebar state, display currency, map visibility/weighting, support reminders, AI permissions, category configuration, planning settings, and other preferences isolated per profile.
 
 ### 6.2 Enter statement rows
 
 1. Use the dense Statement table with keyboard-first entry: Tab advances to the next empty editable cell; Enter validates, commits the row, and starts a new row.
-2. Required fields: income or expense type, complete calendar date, category, subcategory, and positive amount. Default currency follows display currency and may be overridden.
-3. Optional fields: account reference and comment with user tags. A link never posts to an account.
-4. Offer dependent suggestions by type and parent; exclude archived categories from new suggestions.
-5. Support create, edit, delete, duplicate, undo, search including comments, filters, sorting, single-month or arbitrary-period views, and blank spare grid cells that never create transactions.
-6. Preserve focus; show row-level errors without losing input; handle edits, deletion, and undo under active filters.
+2. Focusing a blank type cell immediately offers Income and Expense. Category, subcategory, and comment matching starts at two trimmed characters, respects active composition and case, deduplicates bounded results, and hides at one character, on Escape, or on blur. Tab accepts only a visibly highlighted suggestion into the current cell and advances without auto-filling other cells.
+3. Required fields: income or expense type, complete calendar date, category, subcategory, and positive amount. Default currency follows display currency and may be overridden.
+4. Optional fields: account reference and comment with user tags. A link never posts to an account. Comment suggestions use only the active profile's previously saved comments, excluding drafts, the current row's own comment, and other profiles, with no cloud service.
+5. Support direct typing, paste, Shift+Tab, Enter, Ctrl/Shift range selection, create, edit, delete, duplicate, undo, search including comments, filters, sorting, single-month or arbitrary-period views, draft duplicate focus return, and blank spare grid cells that never create transactions. Partial drafts never enter totals.
+6. Preserve focus; show row-level errors without losing input; handle edits, deletion, and undo under active filters. Large category trees return all compatible active candidates without a fixed category-count cap before the UI bounds display.
 
 ### 6.3 Reconcile manual balances
 
@@ -120,35 +120,39 @@ The following are explicitly outside B0 and/or the public MVP. They must not be 
 ### 6.4 Review plan versus actual
 
 1. Navigate by month and year, including future periods. Create a blank plan, copy the previous plan, or copy previous actuals as independent snapshots.
-2. Plan income and expenses by category with optional subcategory detail. A parent limit may be set without filling every child; children consume the parent limit rather than adding to it.
-3. Call out over-allocation at edit time. A missing limit differs from an intentional zero.
-4. Close a month automatically on the first day of the next month, including across year boundaries or after reopening later.
-5. Allow closed-month edits after a warning; recalculate affected reports; preserve existing copied plans.
-6. Show budget overrun alerts only on Home; never block real expenses or automatically reassign budgets.
+2. Plan income and expenses by category with optional subcategory detail. A parent target defaults to Auto from present child targets and becomes an explicit override when set, persisting through child edits and copies until Auto is restored. Missing child targets remain missing rather than zero; children consume the parent limit rather than adding to it.
+3. Call out over-allocation at edit time. A missing limit differs from an intentional zero. The Planning page is one vertically scrollable destination with separate income/expense tables, expandable subcategories, unobtrusive inputs, totals below, no separate plan-minus-actual column with differences on hover/focus, and four independent plan/actual by income/expense drillable pies returning with Back; empty or zero data never fabricates slices.
+4. Close a month automatically on the first day of the next month, including across year boundaries or after reopening later. Closure and recalculation never mutate Statement rows or account observations.
+5. Allow intentional add, edit, delete, duplicate, date-move, import, and undo actions affecting closed months after a warning; check source and destination months on date moves, use one confirmation naming all affected closed months for a batch, leave data unchanged on cancel, and on confirmation recalculate affected reports while preserving account observations and existing copied plans.
+6. Show budget overrun alert banners only on Home; Planning may use subtle inline expense warning/over-limit, neutral accent, and above-plan income success colors with non-color cues, never an alert banner, and never blocking expenses or automatically reassigning budgets.
+7. Place the half-width allocation editor below with each percentage grouped beside its matching recommended amount and long labels wrapping without overlap; a cooperating adjacent Support slot holds only an eligible banner and leaves no placeholder when unavailable.
 
 ### 6.5 Decide what to do with surplus
 
 1. Compute actual delta as actual income minus actual expenses.
-2. Assign editable monthly percentages to destination accounts; a complete allocation requires exactly 100%.
+2. Assign editable monthly percentages to destination accounts; a complete allocation requires exactly 100%. Newly created eligible destination accounts enter current and later-month allocations at 0% without redistributing existing shares or changing their recommendations.
 3. Recommend `max(0, actual delta) × share / 100` per account; show zero on a deficit.
 4. Display suggestions only. Never transfer money, create postings, or adjust account history.
 5. Show current capital and reserve coverage using only accounts individually selected for the reserve.
+6. Keep coverage completeness tied to its reserve and expense inputs: pending income alone does not invalidate complete coverage, pending selected-month expenses make primary coverage incomplete with known reserves visible, pending historical-window expenses make only secondary coverage incomplete, and unavailable reserves leave complete actual delta and recommendations usable. Secondary history uses the accepted selected-period anchor (DEC-014/IR-002): selected month if closed, otherwise the most recent closed month before it.
 
 ### 6.6 Prepare a future month
 
-1. Copy previous plan or actuals into a new month without rolling unused limits forward.
+1. Copy previous plan or actuals into a new month without rolling unused limits forward. With January Food target 10,000 RUB and actual spending 8,000 RUB, February is missing when blank, 10,000 RUB after copying the plan, and 8,000 RUB after copying actuals; no mode adds the unused 2,000 RUB.
 2. Inherit allocation percentages from the previous month independently of copied amounts.
-3. Preserve existing copied plans when earlier months are corrected.
+3. Preserve existing copied plans when earlier months are changed; a later January correction does not silently change a copied February target.
 
 ### 6.7 Manage settings and personalization
 
-Settings covers profile and password, display currency, categories, backup location and toggle, import/export, market refresh preferences, AI connection and data permissions, style/theme, and support reminders. A profile's theme must not leak into another profile.
+The fixed shell has six destinations: Home, Statement, Accounts, Planning, AI Chat, and Settings. Navigation is collapsible, the header owns display-currency and theme controls, and AI Chat replaces section navigation with conversation list/New chat/Back. There is no global add control. Settings groups profile/password, currency, categories, backups, import/export, quote refresh, map toggles/weighting, AI, theme/accent/language, and support. Light, Dark, Y2K, Premium, and Cosmos ship together; custom accent editing applies only to Light/Dark, while specialty themes stay independent. Russian and English are supported at launch with immediate switching that preserves user-authored text. Header and Settings display-currency controls share one profile preference and update each other immediately. A profile's theme, locale, sidebar, map, weighting, and other preferences must not leak into another profile.
 
 ### 6.8 Use optional network and AI features
 
-- Market data and AI are optional, directly client-initiated, and disable-able. The budget works without providers.
-- Market providers must never receive account quantities, balances, statement rows, filenames, or credentials. Prefer broad requests where feasible; explain metadata visibility; cache locally with freshness; warn on stale or partial data; never replace valid cached values with failures; never fabricate zero prices.
-- AI belongs to M1, supports a local LLM endpoint or optional external provider with the user's own key, enforces granular permissions in application code, previews exact before/after changes, requires explicit user confirmation before applying, revalidates permissions/data version/business rules at apply time, and rejects stale, cancelled, or cross-profile proposals without mutation.
+- Market data and AI are optional, directly client-initiated, and disable-able. The budget works without providers. Market metrics show value, units, period/effective time, source, retrieval time, delay, and freshness; equity/crypto maps have independent visibility toggles per profile. Verified nine sector families plus Other come from versioned provider mappings, never inferred from index membership; compact equity map shows at most the top four highest-weight eligible equities globally, while expanded view groups sectors and filters. Market Data owns turnover/classification/eligibility/weighting; Holdings supplies local per-equity position-value inputs. Missing required weights exclude entries rather than becoming zero.
+- Market providers must never receive account quantities, balances, statement rows, filenames, or credentials. Prefer broad requests where feasible; explain metadata visibility; cache locally with freshness; warn on stale or partial data; never replace valid cached values with failures or fabricate zero prices.
+- AI belongs to M1, supports a local LLM endpoint or optional external provider with the user's own key, has no shared CheapApp key or mandatory account, and sends no request when unconfigured. It shows provider and field disclosure before explicit send, enforces granular default-off permissions in application code before context/history/tools/summaries/derived values, keeps keys out of prompts/logs/exports/PNG/conversations, previews exact before/after changes, requires explicit confirmation, revalidates session/permissions/data and record versions/business rules at apply time, rejects stale/cancelled/already-applied/cross-profile proposals without mutation, renders model output inert, and blocks shell or arbitrary filesystem/URL/code tools. Only bounded Market Data tools using public identifiers are allowed.
+- Support is optional and disable-able with no paid gates, subscriptions, automatic payments, or unsolicited modals/notifications. Home shows a horizontal support region beside Dashboard's equal-height share square; Planning may show a banner only when the current complete actual delta is positive and strictly exceeds the immediately previous complete month's complete delta and reminders are enabled. Service visibility is independent of reviewed HTTPS destinations; unresolved services never expose invented links. Disabling reminders requires confirmation, cancels without writing, and hides all placements immediately. Rendering does no network request or remote-asset load. OQ-015 remains open.
+- Data Exchange imports only prepared XLSX (Transactions sheet) and UTF-8 CSV (`type,date,category,subcategory,amount,currency,account,comment`) locally after strict parsing, normalization, row-level preview, duplicate keep/skip, one closed-month batch confirmation, atomic commit, and cancel cleanup. XLSX export uses readable owner-supplied sheets, warns that the file is unencrypted, excludes secrets, neutralizes formula-like text, and forbids macros/external links. PNG share uses the same allowlisted Dashboard preview snapshot, matches preview exactly, strips metadata, disables empty content, saves locally, and never captures the desktop or uploads. Suggested periods and 1080px are defaults, not fixed policy.
 
 ## 7. Screen map
 
@@ -156,16 +160,16 @@ MVP uses a fixed desktop layout with six destinations:
 
 | Destination | Primary content and boundaries |
 |---|---|
-| Home (dashboard) | Capital, period change, current-month spending, planning status, actionable attention items, and the only place budget overrun warnings appear. Separately displays central bank key rate, IMOEX, USD and relevant currency/precious-metal prices, plus distinct MOEX equity and crypto heatmaps with value, period, source, and freshness. Handles unavailable feeds/missing data without hiding personal totals. Themed, non-blocking optional support placement. |
-| Statement | Dense desktop table with keyboard entry, create/edit/delete/duplicate/undo, search including comments, filters, sorting, single-month or arbitrary period, dependent suggestions, row-level validation, spare blank cells, and no separate transfer type. |
+| Home (dashboard) | Capital and daily-observation plot with week/month/year switching and tooltip, personal income/actual expense/plan/delta/coverage row, current-month spending and plan, planning status, horizontally scrolling attention cards distinguishing projected risk from observed overrun; only Home shows overrun alert banners. Support banner sits beside an equal-height Share square. Shows central bank key rate, IMOEX, USD and relevant currency/precious-metal prices, plus MOEX equity and crypto heatmaps with value, period, source, and freshness. Compact equity map shows at most the top four eligible equities globally; expanded map has nine sector families plus Other and filters. Handles unavailable feeds/missing data without hiding personal totals. |
+| Statement | Dense desktop table with keyboard entry, immediate Income/Expense type suggestions, two-character category/subcategory/comment matching, local saved-comment suggestions, create/edit/delete/duplicate/undo, search including comments, filters, sorting, single-month or arbitrary period, dependent suggestions, row-level validation, spare blank cells, and no separate transfer type. |
 | Accounts | Total and per-account value, type icons, share, absolute and percentage change for selectable periods (week, month, year), allocation pie and switchable total/account time series (default line chart; candlesticks only with enough genuine observations using chronological OHLC), dated balance observations and holdings asset quantities. |
-| Planning | Month/year navigation, plan creation/copy, plan vs actual side by side, charts, breakdown by category/subcategory, shares, monthly totals, editable allocation percentages, month closure status, and conditional support footer only when actual delta is positive and higher than the previous month's actual delta (suppressed if comparison data is missing). |
-| AI Chat | Replaces the section sidebar with profile-isolated conversations and provides Back. Includes setup, permission controls, previewed proposals, and confirmation. No silent writes, shell access, or unrestricted file access. |
-| Settings | Profile/password, display currency, categories, backup location and toggle, import/export, market refresh preferences, AI connection and data permissions, theme/style, and support reminders with user-initiated disable confirmation. |
+| Planning | One vertically scrollable destination with month/year navigation, plan creation/copy, separate income/expense tables with expandable subcategories, inline plan-vs-actual differences without a separate column, four independent drillable plan/actual × income/expense pies, totals, half-width allocation editor grouping each share beside its matching amount, month closure status, and an adjacent conditional Support slot only when current complete actual delta is positive and strictly exceeds the immediately previous complete month's complete delta (suppressed if comparison data is missing). No alert banners. |
+| AI Chat | Replaces the section sidebar with profile-scoped conversation list, New chat, and Back. Optional local or external configuration with user key, setup, granular default-off permissions, disclosure before send, previewed proposals, explicit confirmation, apply-time revalidation, and retained-chat/key-storage policy still subject to OQ-013/OQ-014. No silent writes, shell access, or unrestricted file access. |
+| Settings | Profile/password, shared display currency, categories, backup location and toggle, import/export, market refresh preferences, map visibility and weighting, AI connection and data permissions, theme/accent/language, and support reminders with user-initiated confirmation to disable. |
 
-The sidebar and navigation layout remain fixed across profiles. At B0 none of these screens is implemented.
+The sidebar and navigation layout remain fixed across profiles; collapse state is profile-scoped. At B0 none of these screens is implemented.
 
-## 8. MVP capability catalog (all planned; nine specifications authored, implementation pending)
+## 8. MVP capability catalog (all 17 specifications authored and strict-validated; implementation pending)
 
 | # | Capability slug | Summary | Proposed change | Spec file status |
 |---|---|---|---|---|
@@ -173,20 +177,20 @@ The sidebar and navigation layout remain fixed across profiles. At B0 none of th
 | 7.02 | `profile-storage` | Versioned encrypted profile encoding, open/save, password change, safe replacement, migration, damaged/unsupported rejection, interruption and concurrent-writer behavior | `add-profile-storage` | Authored and strict-validated; implementation pending |
 | 7.03 | `backups` | Optional monthly encrypted backups, last three calendar months, verify before prune, no manual copy deletion, restore safety, storage failure reporting | `add-backups` | Authored and strict-validated; implementation pending |
 | 7.04 | `categories` | 3–4 editable parent categories with 3–4 children each, archive referenced items, preserve history, rename keeps ID, duplicate labels under different parents allowed | `add-categories` | Authored and strict-validated; implementation pending |
-| 7.05 | `statement` | Dense keyboard table, required/optional fields, dependent suggestions, search/filter/sort/undo, no transfers/recurring/drafts/splits/refunds as separate income | `add-statement` | Authored and strict-validated; implementation pending |
+| 7.05 | `statement` | Dense keyboard table, required/optional fields, two-character dependent and saved-comment suggestions, selection/duplicate/undo, search/filter/sort, no transfers/recurring/drafts/splits/refunds as separate income | `add-statement` | Authored and strict-validated; implementation pending |
 | 7.06 | `accounts` | Five account types, native currency, credit-only negative balance, dated observations, one per day, derivation rules, charts and percentage baselines | `add-accounts` | Authored and strict-validated; implementation pending |
-| 7.07 | `holdings` | Brokerage/crypto dated quantities, instruments/quotes, custom assets/manual prices, unit normalization, bonds/bond conventions open, no trade ledger/tax/realized return | `add-holdings` | Authored and strict-validated; implementation pending |
-| 7.08 | `currencies` | Supported currencies, base/display/native separation, Bank of Russia rates, manual override, conversion formula, offline cached rates, pending/incomplete results, revaluation rules | `add-currencies` | Authored and strict-validated; implementation pending |
-| 7.09 | `planning` | Monthly navigation, blank/copy plan/actuals, independent snapshots, parent/child allocation, over-allocation callout, automatic closure, edit warnings, overrun alerts only on Home | `add-planning` | Pending |
-| 7.10 | `budget-summary` | Actual/planned delta, editable shares summing to 100%, suggested top-ups only, reserve selection, primary/secondary coverage, zero denominator and incomplete results | `add-budget-summary` | Pending |
-| 7.11 | `market-data` | Optional client-initiated providers (Bank of Russia, MOEX ISS, CoinPaprika), legal/coverage review, no holdings transmission, local cache, rate limits/timeouts/backoff, crypto roster discrepancy kept visible | `add-market-data` | Pending |
-| 7.12 | `dashboard` | Fixed layout leading with capital, period change, current spending, planning status, attention items, rates/IMOEX/currencies/metals, MOEX equity and crypto heatmaps, accessible alternatives, stale/unavailable handling | `add-dashboard` | Pending |
-| 7.13 | `personalization` | Six fixed destinations, per-profile visual tokens, five complete themes (Light, Dark, Y2K, Premium, Cosmos), accessibility, full Settings coverage | `add-personalization` | Pending |
-| 7.14 | `data-exchange` | Strict prepared XLSX/CSV import with sample/templates/validation/preview/cancel/no silent partial import, XLSX export with sheets/plaintext warning/no secrets/no formula execution | `add-data-exchange` | Pending |
-| 7.15 | `ai-assistant` | M1 local/optional external provider with user key, granular permissions enforced in code, untrusted output/imported text, previewed edits with explicit confirmation and revalidation, chat retention/key storage open | `add-ai-assistant` | Pending |
-| 7.16 | `support` | Optional voluntary contributions in M1, themed non-blocking Home placement and conditional Planning footer, no paid gates/unsolicited messages, user-disabled reminders, payment destination open | `add-support` | Pending |
+| 7.07 | `holdings` | Brokerage/crypto dated quantities, instruments/quotes, custom assets/manual prices, unit normalization, bonds/bond conventions open, local per-equity valuations for Market Data maps, no trade ledger/tax/realized return | `add-holdings` | Authored and strict-validated; implementation pending |
+| 7.08 | `currencies` | Supported currencies, base/display/native separation, shared header/Settings display preference, Bank of Russia rates, manual override, conversion formula, offline cached rates, pending/incomplete results, revaluation rules | `add-currencies` | Authored and strict-validated; implementation pending |
+| 7.09 | `planning` | Monthly navigation, blank/copy plan/actuals, independent snapshots, parent Auto/override targets, over-allocation callout, automatic closure, edit warnings, drillable pies, inline semantic cues, no alert banners | `add-planning` | Authored and strict-validated; implementation pending |
+| 7.10 | `budget-summary` | Actual/planned delta, editable shares summing to 100%, zero-share new accounts, suggested top-ups only, reserve selection, primary/secondary coverage using accepted anchor DEC-014, zero denominator and incomplete results | `add-budget-summary` | Authored and strict-validated; implementation pending |
+| 7.11 | `market-data` | Optional client-initiated providers (Bank of Russia, MOEX ISS, CoinPaprika), legal/coverage review, verified nine-sector family mapping, no holdings quantities transmitted, local cache, rate limits/timeouts/backoff, independent map visibility/weighting, crypto roster discrepancy kept visible | `add-market-data` | Authored and strict-validated; implementation pending |
+| 7.12 | `dashboard` | Fixed Home with daily-observation capital plot, personal income/expense/plan/delta/coverage, horizontal attention cards, equal-height Share square and local sanitized PNG preview, top-four compact equity map and expanded sector filtering, accessible alternatives, stale/unavailable handling | `add-dashboard` | Authored and strict-validated; implementation pending |
+| 7.13 | `personalization` | Six fixed destinations, per-profile visual tokens, five complete themes (Light, Dark, Y2K, Premium, Cosmos), Light/Dark-only custom accents with contrast validation, RU/EN launch localization, full Settings coverage | `add-personalization` | Authored and strict-validated; implementation pending |
+| 7.14 | `data-exchange` | Strict prepared XLSX/CSV import with sample/templates/validation/preview/cancel/no silent partial import, atomic commit, XLSX export with plaintext warning/no secrets/no formula execution | `add-data-exchange` | Authored and strict-validated; implementation pending |
+| 7.15 | `ai-assistant` | M1 local/optional external provider with user key, profile-scoped conversations, stable greeting/hint pools, granular default-off permissions enforced in code, disclosure before send, inert untrusted output, previewed edits with explicit confirmation/revalidation, chat retention/key storage open | `add-ai-assistant` | Authored and strict-validated; implementation pending |
+| 7.16 | `support` | Optional voluntary contributions in M1, no paid gates/unsolicited messages, horizontal Home banner with stacked service actions beside Share, Planning slot only on improving complete actual delta, reviewed HTTPS link gating, immediate user-disabled reminders, OQ-015 open | `add-support` | Authored and strict-validated; implementation pending |
 
-Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. The artifacts for `add-profiles`, `add-profile-storage`, `add-backups`, `add-categories`, `add-statement`, `add-accounts`, `add-holdings`, and `add-currencies` are populated (with B0, nine changes and 45 artifacts); the other 8 M1 capabilities remain placeholders pending later phases.
+Each capability requires a proposed change directory `openspec/changes/add-<capability>/` with `proposal.md`, `design.md`, `tasks.md`, `progress.md`, and `specs/<capability>/spec.md`. With `bootstrap-desktop-shell`, all 17 populated changes have complete required artifacts: 85 artifacts, 182 requirements, and 433 scenarios are authored and strict-validated. No M1 feature is implemented and all change tasks remain unchecked.
 
 ## 9. Binding owner decisions (Q01–Q20)
 
@@ -222,7 +226,9 @@ These defaults are proposed for now and remain reversible through review:
 - B0 stack: Tauri 2, Rust stable, React, strict TypeScript, Vite, and npm with project-local tooling (DEC-006).
 - Backup trigger: once at first successful opening or safe checkpoint of the month, including a session spanning month-end; if offline for months, create only the current snapshot; avoid duplicates on repeated launches.
 - Budget allocation UX: allow incomplete drafts but disable final recommendations until shares total 100%.
-- Coverage history UX: with less than three closed months, show the count of available closed months and hide the average if none; never treat untracked months as observed zero-spend months.
+- Coverage history UX: with fewer than three closed months available in the accepted window, show the count of available closed months and hide the average if none; never treat untracked months as observed zero-spend months.
+- Accepted selected-period anchor (DEC-014/IR-002): closed March uses January–March; open April anchors to March; closed April uses February–April.
+- Share preview/export UX: keep suggested period choices and 1080px width as defaults, not fixed policy; never zero-fill gaps or infer closing capital from cash flow.
 - Chart policy: show debt separately from positive asset slices; label denominators; show unavailable percentages on zero or misleading baselines.
 - Statement/account linkage: an optional account reference never posts to the account or changes its observation.
 - Bond support: specify nominal value, accrued interest, and percent-of-face pricing convention before supporting bond calculations.
@@ -237,7 +243,7 @@ Open product policy is tracked in [memory/known-issues.md](../memory/known-issue
 
 1. Open-source license (pre-release).
 2. Release identity and signing (M1e release).
-3. UI locales (M1e; repository docs remain English).
+3. UI locales: resolved for launch as Russian and English, with immediate profile-scoped switching; additional locales are not planned.
 4. Profile calendar and time-zone policy (M1a).
 5. Password policy and KDF calibration (M1a); early 8–64 plus digit/symbol and a later longer-password recommendation were never reconciled.
 6. Precise encryption format review and interoperability fixtures (M1a).

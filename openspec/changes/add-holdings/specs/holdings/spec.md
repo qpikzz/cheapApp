@@ -109,23 +109,56 @@ Provider quote retrieval SHALL be optional and client-initiated through Market d
 - **WHEN** Holdings requests a provider quote through Market data
 - **THEN** the request carries only required instrument/market lookup fields and no account quantity, balance, statement row, filename, or credential
 
-### Requirement: Stale, missing, or unsupported valuation completeness
+### Requirement: Valuation completeness evaluation order
 
-Unsupported instruments, missing quantities, missing prices, stale prices beyond the documented freshness policy, or missing currency conversions SHALL be visibly marked and make affected position, account, and capital valuations incomplete. Holdings MUST NOT substitute a synthetic zero price, treat an unavailable rate as zero, or present stale data as current.
+Valuation completeness SHALL evaluate in order: an unknown quantity before its first observation stays unknown; a known zero quantity contributes exactly zero without requiring a quote or FX rate, and a closed position alone MUST NOT make capital incomplete; a positive quantity requires a valid dated price and complete currency conversion. Missing, stale, unusable, or unsupported inputs for a positive quantity MUST mark dependent valuations incomplete.
 
-#### Scenario: A21 no usable quote marks capital incomplete
+#### Scenario: Known zero quantity contributes zero without price or FX
 
-- **WHEN** the network is disabled and a holding has no usable manual, cached, or provider price
+- **WHEN** a position's latest dated quantity on the valuation date is zero and no usable quote, cached price, or FX rate exists
+- **THEN** that position contributes exactly zero, remains visibly closed or zero, and does not mark affected capital incomplete
+
+#### Scenario: Reopening from zero requires valid inputs and preserves history
+
+- **WHEN** a position values 0.5 units at 1,200 per unit on day 1, records quantity zero on day 5 with no usable quote or FX, and reopens at 2 units on day 8 with no usable quote
+- **THEN** day 1 keeps its earlier valuation, day 5 contributes exactly zero without a price or conversion, and day 8 is marked incomplete without synthetic zero substitution
+
+#### Scenario: A21 no usable quote marks positive holding capital incomplete
+
+- **WHEN** the network is disabled and a positive holding has no usable manual, cached, or provider price
 - **THEN** other features remain usable, the position and affected capital are marked incomplete, and no synthetic zero price is shown
 
 #### Scenario: Stale price is not presented as current
 
-- **WHEN** the latest available price fact is older than the documented freshness policy
-- **THEN** Holdings displays a stale warning, omits any claim that it is current, and marks the affected valuation incomplete
+- **WHEN** the latest available price fact for a positive position is older than the documented freshness policy
+- **THEN** Holdings displays a stale warning, omits any claim that it is current, and marks the affected valuation incomplete without substituting zero
+
+### Requirement: Incomplete valuation isolation
+
+An incomplete or unsupported valuation MUST remain visible without a synthetic zero price, zero conversion, or zero quantity; it MUST NOT make unrelated accounts, positions, or other budgeting features unusable.
+
+#### Scenario: Incomplete position leaves unrelated accounts usable
+
+- **WHEN** one positive position lacks a usable price, dated conversion, or supported convention while another account has complete dated inputs
+- **THEN** the complete account remains usable and displays its value, while only dependent account and capital totals are marked incomplete
+
+### Requirement: Equity position-value weighting input
+
+Holdings SHALL supply the active profile's local per-equity position values for eligible equity holdings, aggregating verified positions by instrument and converting complete values through Currencies at the valuation date. Incomplete or stale positions MUST be excluded from that weighting input or marked incomplete, never represented as zero. This input MUST remain local and MUST NOT transmit quantities to providers.
+
+#### Scenario: Eligible holdings aggregate locally by equity instrument
+
+- **WHEN** the active profile holds the same verified equity in two eligible accounts and both positions have complete dated valuations
+- **THEN** Holdings supplies one aggregated per-equity position-value input for the selected valuation date with complete status, without sending quantities, accounts, or values to any provider
+
+#### Scenario: Incomplete equity position is not a zero weight
+
+- **WHEN** one eligible equity position lacks a usable dated price or conversion while another equity position is complete
+- **THEN** the incomplete position is excluded from the weighting input or marked incomplete instead of becoming zero, and the complete equity's value remains available
 
 ### Requirement: Exact valuation and exclusion from income
 
-Position valuation on date D SHALL multiply normalized effective quantity by normalized per-unit price in quote currency, then convert to the required reporting currency through Currencies using date-D conversion facts. Authoritative calculations MUST use exact decimal arithmetic; revaluation from price, rate, or quantity changes MUST NOT create Statement income or expense.
+Position valuation on date D SHALL multiply normalized effective quantity by normalized per-unit price in quote currency, then convert to the required reporting currency through Currencies using date-D conversion facts, following the completeness evaluation order. Authoritative calculations MUST use exact decimal arithmetic; revaluation from price, rate, or quantity changes MUST NOT create Statement income or expense.
 
 #### Scenario: Revaluation updates capital without income
 
